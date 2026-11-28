@@ -15,7 +15,7 @@ features:
     summary: 'Discord gets its own private, expiring space; Jitsi a random room; Google Meet a calendar invite.'
     anchor: meeting-links
   - name: The inbox
-    summary: 'Read, trash and restore a message and its booked meeting together.'
+    summary: 'Read, trash and restore a message and its booked meeting together, and open the files an email carried.'
     anchor: the-inbox
     tier: admin
   - name: Blocklist and spam

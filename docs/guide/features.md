@@ -88,10 +88,19 @@ The list can be read one mailbox at a time, or with chosen mailboxes left
 out, so an address that collects automated notifications does not push
 everything else off the first page.
 
+An emailed message's attachments are listed under it and open from there. A
+PDF or a photo opens in the browser, so tickets show on a phone without a
+download step; every other file downloads, because a file a sender attached
+must never run as a page on hadoku.me. Nothing is copied when mail arrives:
+the list and the file are read from Resend, which received the mail, when
+they are asked for, so this covers mail from before the feature existed too.
+
 **How to use it.** The operator's admin screen elsewhere on the platform
 calls this app's admin API; there is no separate login here.
 
-**What it does not do.** Nothing here is reachable without admin tier.
+**What it does not do.** Nothing here is reachable without admin tier. An
+attachment lives only as long as Resend keeps the email it came on; after
+that the inbox still shows the message but says the file is gone.
 
 ## Blocklist and spam
 

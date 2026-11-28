@@ -11,6 +11,7 @@ import { Hono, type Context, type Next } from 'hono'
 // this tree.
 import type { ContentfulStatusCode } from 'hono/utils/http-status'
 import { createSubmissionRoutes } from './submissions'
+import { createAttachmentRoutes } from './attachments'
 import { createExportRoutes } from './export'
 import { createEmailRoutes } from './email'
 import { createBlocklistRoutes } from './blocklist'
@@ -65,6 +66,7 @@ export function createAdminRoutes() {
   const adminApp = new Hono<AppContext>()
   adminApp.use('*', requireTier('admin', 'Admin'))
   adminApp.route('/', createSubmissionRoutes())
+  adminApp.route('/', createAttachmentRoutes())
   adminApp.route('/', createExportRoutes())
   adminApp.route('/', createEmailRoutes())
   adminApp.route('/', createBlocklistRoutes())
