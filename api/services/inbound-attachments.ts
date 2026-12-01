@@ -173,3 +173,23 @@ export function attachmentHeaders(attachment: AttachmentSummary): Headers {
     'Cache-Control': 'private, no-store'
   })
 }
+
+/**
+ * The email's html part, as the sender wrote it, or null when it had none.
+ *
+ * Ingest stores the TEXT part when there is one, and a marketing sender's text
+ * part is an afterthought: the html with its markup stripped, hard-wrapped,
+ * with a bare `*` for every table cell. The html is what the sender designed
+ * and what the command station renders when it can; like the attachments it
+ * is read from Resend on demand, so it lasts as long as Resend keeps the email.
+ */
+export async function fetchReceivedHtml(
+  apiKey: string,
+  emailId: string,
+  fetchImpl: typeof fetch = fetch
+): Promise<string | null> {
+  const response = await resendGet(apiKey, `/emails/receiving/${emailId}`, fetchImpl)
+  if (!response.ok) throw await failure(response, 'email')
+  const email = await response.json<{ html?: string | null }>()
+  return email.html?.trim() ? email.html : null
+}

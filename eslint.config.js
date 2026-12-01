@@ -126,6 +126,9 @@ export default [
         // globals declared the same `declare const` way.
         atob: 'readonly',
         btoa: 'readonly',
+        // The mail image proxy streams with a byte cap (services/image-proxy.ts).
+        ReadableStream: 'readonly',
+        TransformStream: 'readonly',
         // Node.js
         __dirname: 'readonly'
       }

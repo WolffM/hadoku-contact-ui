@@ -237,3 +237,69 @@ describe('GET /contact/api/admin/submissions/:id/attachments/:attachmentId', () 
     expect((await get(`/submissions/sub-tickets/attachments/${PDF_ID}`)).status).toBe(502)
   })
 })
+
+describe('GET /contact/api/admin/submissions/:id/html', () => {
+  beforeEach(async () => {
+    await env.DB.prepare('DELETE FROM contact_submissions').run()
+    fetchMock.activate()
+    fetchMock.disableNetConnect()
+  })
+
+  afterEach(() => {
+    fetchMock.assertNoPendingInterceptors()
+    fetchMock.deactivate()
+  })
+
+  async function html(id: string) {
+    const response = await get(`/submissions/${id}/html`)
+    const body = await response.json<{ data?: { html: string | null } }>()
+    return { status: response.status, html: body.data?.html }
+  }
+
+  it('returns the html part Resend holds', async () => {
+    await insertRow('sub-html')
+    resend()
+      .intercept({ path: `/emails/receiving/${EMAIL_ID}`, method: 'GET' })
+      .reply(200, JSON.stringify({ id: EMAIL_ID, text: 'plain', html: '<p>Designed</p>' }))
+
+    expect(await html('sub-html')).toEqual({ status: 200, html: '<p>Designed</p>' })
+  })
+
+  it('is null for an email with no html part', async () => {
+    await insertRow('sub-text')
+    resend()
+      .intercept({ path: `/emails/receiving/${EMAIL_ID}`, method: 'GET' })
+      .reply(200, JSON.stringify({ id: EMAIL_ID, text: 'plain', html: null }))
+
+    expect(await html('sub-text')).toEqual({ status: 200, html: null })
+  })
+
+  it('is null without a call for a row with no received email', async () => {
+    await insertRow('sub-form', { resendId: null })
+    await insertRow('sub-sent', {
+      direction: 'outbound',
+      resendId: 'b1b2c3d4-0000-4000-8000-0000000000aa'
+    })
+
+    expect(await html('sub-form')).toEqual({ status: 200, html: null })
+    expect(await html('sub-sent')).toEqual({ status: 200, html: null })
+  })
+
+  it('404s when Resend no longer holds the email', async () => {
+    await insertRow('sub-gone')
+    resend()
+      .intercept({ path: `/emails/receiving/${EMAIL_ID}`, method: 'GET' })
+      .reply(404, JSON.stringify({ statusCode: 404, message: 'Email not found' }))
+
+    expect((await html('sub-gone')).status).toBe(404)
+  })
+
+  it('is admin only', async () => {
+    await insertRow('sub-html')
+    const response = await get('/submissions/sub-html/html', {
+      'X-Edge-Auth': 'test-edge-secret',
+      'X-Hadoku-Tier': 'service'
+    })
+    expect(response.status).toBe(403)
+  })
+})

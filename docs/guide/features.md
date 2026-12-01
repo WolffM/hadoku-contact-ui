@@ -94,6 +94,11 @@ found as easily as one who wrote today. Every word must match somewhere in
 the sender, the address, the subject or the body, and a phrase in quotes
 matches whole.
 
+An emailed message shows as its sender designed it, not as the bare text
+copy that rides along with it. Remote pictures stay off until asked for, and
+then come through the server, so a sender's tracking pixel never sees the
+reader's address.
+
 An emailed message's attachments are listed under it and open from there. A
 PDF or a photo opens in the browser, so tickets show on a phone without a
 download step; every other file downloads, because a file a sender attached

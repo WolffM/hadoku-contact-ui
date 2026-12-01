@@ -474,6 +474,26 @@ here: filtering what it holds cannot find older mail. Terms use the command
 station's grammar (whitespace-separated, `"quoted phrase"`), at most
 `MAX_SEARCH_TERMS`. Pinned by `api/test/e2e/submission-search.test.ts`.
 
+## An email as it was sent: html and images
+
+Ingest stores the text part when there is one, and a marketing sender's text
+part is its html with the markup stripped (hard-wrapped lines, a bare `*` per
+table cell). Two admin routes let the command station show the email as sent
+instead, both reading on demand like the attachments do:
+
+| Route                        | Answers                                                                                               |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `GET /submissions/:id/html`  | `{ html }` from Resend; `null` with no received email or no html part; 404 once Resend has dropped it |
+| `GET /image?url=<https url>` | a remote image the html refers to, fetched by the worker                                              |
+
+The proxy exists so the reader's browser never contacts the sender's image
+host (an IP and an open time for every tracking pixel) and so the page's CSP
+keeps `img-src` to its own origin. It is a fetch of a URL a sender wrote, so it
+fetches only https on a named host that is not `hadoku.me`, re-checks every
+redirect hop, serves only non-SVG `image/*` up to 5 MB, and answers with
+`nosniff` and a sandboxing CSP. Pinned by `api/test/e2e/image-proxy.test.ts`
+and the html cases in `attachments.test.ts`.
+
 ## The mailbox export
 
 `GET /admin/export` pages the WHOLE mailbox oldest-first, for a consumer that

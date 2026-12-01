@@ -3,8 +3,9 @@
  *
  *   GET /submissions/:id/attachments                 what the email carried
  *   GET /submissions/:id/attachments/:attachmentId   one file, streamed
+ *   GET /submissions/:id/html                        the html part, as sent
  *
- * Both read Resend on demand through the row's `resend_email_id`; see
+ * All three read Resend on demand through the row's `resend_email_id`; see
  * services/inbound-attachments.ts for why nothing is stored at ingest. A row
  * with no Resend id (a web-form submission) or an outbound row (the id is a
  * SENT email, which has no received attachments) has none by definition, and
@@ -18,6 +19,7 @@ import {
   AttachmentError,
   attachmentHeaders,
   fetchAttachment,
+  fetchReceivedHtml,
   isResendId,
   listAttachments
 } from '../../services/inbound-attachments'
@@ -79,6 +81,26 @@ export function createAttachmentRoutes() {
       return new Response(body, { status: 200, headers: attachmentHeaders(attachment) })
     } catch (error) {
       return attachmentFailure(c, error, `open attachment ${attachmentId} of ${submission.id}`)
+    }
+  })
+
+  // `html: null` for a row with no received email behind it, or an email
+  // that had no html part: the stored text is then all there is.
+  app.get('/submissions/:id/html', async c => {
+    const submission = await getSubmissionById(c.env.DB, c.req.param('id'))
+    if (!submission) return notFound(c, 'Submission not found')
+
+    const emailId = receivedEmailId(submission)
+    if (!emailId) return adminOk(c, { html: null })
+
+    const apiKey = c.env.RESEND_API_KEY
+    if (!apiKey) return c.json({ success: false, error: 'Email service not configured' }, 503)
+
+    try {
+      c.header('Cache-Control', 'private, no-store')
+      return adminOk(c, { html: await fetchReceivedHtml(apiKey, emailId) })
+    } catch (error) {
+      return attachmentFailure(c, error, `read the html of ${submission.id}`)
     }
   })
 
