@@ -34,7 +34,6 @@ interface SeedRow {
   status?: string
   filteredReason?: string | null
   spammedAt?: number | null
-  archived?: boolean
 }
 
 async function seed(row: SeedRow) {
@@ -42,26 +41,6 @@ async function seed(row: SeedRow) {
     row.subject === undefined
       ? (row.body ?? 'plain')
       : `Subject: ${row.subject}\n\n${row.body ?? 'body'}`
-
-  if (row.archived) {
-    await env.DB.prepare(
-      `INSERT INTO contact_submissions_archive
-         (id, name, email, message, status, created_at, archived_at, ip_address, user_agent, referrer)
-       VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, NULL)`
-    )
-      .bind(
-        row.id,
-        row.email.split('@')[0],
-        row.email,
-        message,
-        row.status ?? 'read',
-        row.createdAt,
-        row.createdAt,
-        row.userAgent === undefined ? MAILFEED_INBOUND_USER_AGENT : row.userAgent
-      )
-      .run()
-    return
-  }
 
   await env.DB.prepare(
     `INSERT INTO contact_submissions
@@ -91,7 +70,6 @@ interface FeedMessage {
   fromDomain: string
   subject: string | null
   body: string
-  source: 'live' | 'archive'
 }
 
 /** The 200 shape. A denial carries `success: false` and no `data`, and no test here reads both. */
@@ -115,7 +93,6 @@ async function idsFrom(query = ''): Promise<string[]> {
 describe('/mailfeed', () => {
   beforeEach(async () => {
     await env.DB.prepare('DELETE FROM contact_submissions').run()
-    await env.DB.prepare('DELETE FROM contact_submissions_archive').run()
   })
 
   describe('the gate', () => {
@@ -191,8 +168,7 @@ describe('/mailfeed', () => {
         from: 'no-reply@greenhouse.io',
         fromDomain: 'greenhouse.io',
         subject: 'Thanks for applying to Datadog',
-        body: 'We received your application.',
-        source: 'live'
+        body: 'We received your application.'
       })
     })
 
@@ -204,21 +180,6 @@ describe('/mailfeed', () => {
     it('matches case-insensitively', async () => {
       await seed({ id: 'caps', email: 'Bot@GreenHouse.IO', createdAt: 1 })
       expect(await idsFrom()).toEqual(['caps'])
-    })
-
-    /**
-     * The archive is half the mailbox. `archiveOldSubmissions` moves anything
-     * past 30 days into it, so a feed that read only the live table would show
-     * a consumer one month and call it the history.
-     */
-    it('reads the archive as well as the live table', async () => {
-      await seed({ id: 'old', email: 'no-reply@greenhouse.io', createdAt: 1, archived: true })
-      await seed({ id: 'new', email: 'no-reply@greenhouse.io', createdAt: 2 })
-      const { json } = await fetchMessages()
-      expect(json.data.messages.map(m => [m.id, m.source])).toEqual([
-        ['old', 'archive'],
-        ['new', 'live']
-      ])
     })
   })
 
@@ -257,7 +218,7 @@ describe('/mailfeed', () => {
     })
 
     /**
-     * The live half carries TWO independent exclusions — `direction` and the
+     * Two independent exclusions — `direction` and the
      * inbound `user_agent` — and in ordinary data either one alone would do the
      * job, because nothing writes an outbound row with the inbound marker. Each
      * is pinned separately anyway: a filter whose only proof is that another
@@ -269,31 +230,6 @@ describe('/mailfeed', () => {
         email: 'recruiter@greenhouse.io',
         createdAt: 1,
         direction: 'outbound'
-      })
-      expect(await idsFrom()).toEqual([])
-    })
-
-    /**
-     * The archive is where this actually bites. `contact_submissions_archive`
-     * was created by migration 0001 and never gained a `direction` column, so
-     * the inbound `user_agent` is the ONLY discriminator there — and a reply the
-     * operator sent to a recruiter 40 days ago is exactly the row that ends up
-     * in it.
-     */
-    it('excludes an archived row that is not inbound mail', async () => {
-      await seed({
-        id: 'sent-archived',
-        email: 'recruiter@greenhouse.io',
-        createdAt: 1,
-        archived: true,
-        userAgent: null
-      })
-      await seed({
-        id: 'webform-archived',
-        email: 'impostor@ashbyhq.com',
-        createdAt: 2,
-        archived: true,
-        userAgent: 'Mozilla/5.0'
       })
       expect(await idsFrom()).toEqual([])
     })
@@ -330,15 +266,8 @@ describe('/mailfeed', () => {
       expect(await idsFrom()).toEqual([])
     })
 
-    it('excludes mail the operator deleted, live or archived', async () => {
+    it('excludes mail the operator deleted', async () => {
       await seed({ id: 'trashed', email: 'x@greenhouse.io', createdAt: 1, status: 'deleted' })
-      await seed({
-        id: 'trashed-archived',
-        email: 'y@greenhouse.io',
-        createdAt: 2,
-        status: 'deleted',
-        archived: true
-      })
       expect(await idsFrom()).toEqual([])
     })
   })

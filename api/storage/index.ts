@@ -26,13 +26,7 @@ export {
   getSubmissionStats
 } from './submissions'
 
-export {
-  type ExportedSubmission,
-  type ExportPage,
-  type ExportQuery,
-  BadExportCursor,
-  exportSubmissions
-} from './export'
+export { type ExportPage, type ExportQuery, BadExportCursor, exportSubmissions } from './export'
 
 export {
   type BlockKind,

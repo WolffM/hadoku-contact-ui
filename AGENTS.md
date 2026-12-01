@@ -209,16 +209,13 @@ exists to detect.
 
 **The query is the access control.** `storage/mailfeed.ts` expresses every
 exclusion as SQL, because a post-fetch filter is a filter that can be forgotten
-on one code path. It reads `contact_submissions` and
-`contact_submissions_archive` together — the archive is half the mailbox after
-30 days, and a feed that read only the live table would show a consumer one
-month and call it the history. Four exclusions, and `mailfeed.test.ts` pins each
+on one code path. Four exclusions, and `mailfeed.test.ts` pins each
 one INDEPENDENTLY (each was mutation-tested to a distinct failure):
 
 | Excluded                      | Because                                                                              |
 | ----------------------------- | ------------------------------------------------------------------------------------ |
 | `direction != 'inbound'`      | an outbound row's `email` is the RECIPIENT, and its body is the operator's own words |
-| a non-Resend `user_agent`     | the archive has NO `direction` column, so this is the only discriminator there       |
+| a non-Resend `user_agent`     | a web-form row is inbound too, and its `email` is whatever the visitor typed         |
 | `filtered_reason IS NOT NULL` | otherwise a blocked sender reaches a consumer by forging a From domain               |
 | `status = 'deleted'`          | a trashed mail is one the operator took back                                         |
 
@@ -468,8 +465,7 @@ the delete) and spam (90 days after the block) are ever destroyed, and both
 are the operator throwing a message out. Until 2026-12-01 daily maintenance
 moved every message older than 30 days into `contact_submissions_archive`,
 which nothing on the mail screen reads, so a month-old message left the screen
-and its search. Migration 0014 put the archive back; the empty table goes in a
-later migration, once export and mailfeed stop reading it.
+and its search. Migration 0014 put the archive back and 0015 dropped the table.
 
 `q` matches each term with `instr` over the lower-cased name, address,
 recipient and stored message (subject included), so `%` and `_` are plain
@@ -483,11 +479,8 @@ station's grammar (whitespace-separated, `"quoted phrase"`), at most
 `GET /admin/export` pages the WHOLE mailbox oldest-first, for a consumer that
 keeps a second copy. hadoku_site's `contact-api:mail-mirror` job copies it into
 the fleet data store through the same handler at `/internal/export`, the mount
-its service-tier cron key can reach. It reads `contact_submissions` and
-`contact_submissions_archive` together and filters nothing: trashed,
-quarantined, spam and outbound rows are all in the answer, each with `source`
-(`live` or `archive`) and, on an archive row, `archived_at` and NULL for the
-four columns the archive does not have.
+its service-tier cron key can reach. It filters nothing: trashed, quarantined,
+spam and outbound rows are all in the answer, every column as stored.
 
 | Param    | Meaning                                                    |
 | -------- | ---------------------------------------------------------- |
@@ -496,7 +489,7 @@ four columns the archive does not have.
 | `limit`  | 1 to 200, default 100; anything else is a 400, not a clamp |
 
 It exists because the retention sweeps destroy rows (trash after 7 days, spam
-after 90; until 2026-12-01 an archive also dropped columns after 30) and this database had no
+after 90) and this database had no
 copy of its own. `created_at` is this database's clock at insert, so the
 `(created_at, id)` order is insertion order and a consumer that re-reads a short
 overlap behind its last cursor misses nothing. Pinned by

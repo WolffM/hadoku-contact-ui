@@ -17,8 +17,6 @@ interface ExportedRow {
   recipient: string | null
   direction: string | null
   filtered_reason: string | null
-  archived_at: number | null
-  source: 'live' | 'archive'
   message: string
 }
 
@@ -61,23 +59,12 @@ async function insertLive(row: Row) {
     .run()
 }
 
-async function insertArchived(id: string, at: number) {
-  await env.DB.prepare(
-    `INSERT INTO contact_submissions_archive
-      (id, name, email, message, status, created_at, archived_at)
-     VALUES (?, 'Sender', 'sender@example.com', ?, 'read', ?, ?)`
-  )
-    .bind(id, `Subject: ${id}\n\nbody of ${id}`, at, at + 5000)
-    .run()
-}
-
 describe('GET /admin/export', () => {
   beforeEach(async () => {
     await env.DB.prepare('DELETE FROM appointments').run()
     await env.DB.prepare('DELETE FROM contact_submissions').run()
-    await env.DB.prepare('DELETE FROM contact_submissions_archive').run()
 
-    await insertArchived('old-archived', 1000)
+    await insertLive({ id: 'old-read', at: 1000, status: 'read' })
     await insertLive({ id: 'inbox', at: 2000 })
     await insertLive({ id: 'trashed', at: 3000, status: 'deleted' })
     await insertLive({ id: 'spam', at: 4000, filtered_reason: 'blocked' })
@@ -85,11 +72,11 @@ describe('GET /admin/export', () => {
     await insertLive({ id: 'sent', at: 6000, direction: 'outbound', status: 'read' })
   })
 
-  it('returns every row of both tables, oldest first, whatever its state', async () => {
+  it('returns every row, oldest first, whatever its state', async () => {
     const { status, json } = await exportPage()
     expect(status).toBe(200)
     expect(json.data.rows.map(r => r.id)).toEqual([
-      'old-archived',
+      'old-read',
       'inbox',
       'trashed',
       'spam',
@@ -99,19 +86,12 @@ describe('GET /admin/export', () => {
     expect(json.data.nextCursor).toBeNull()
   })
 
-  it('says which table a row came from and keeps the columns each one has', async () => {
+  it('keeps every column a row has', async () => {
     const { json } = await exportPage()
     const byId = new Map(json.data.rows.map(r => [r.id, r]))
 
-    expect(byId.get('old-archived')).toMatchObject({
-      source: 'archive',
-      archived_at: 6000,
-      recipient: null,
-      direction: null
-    })
+    expect(byId.get('old-read')?.status).toBe('read')
     expect(byId.get('spam')).toMatchObject({
-      source: 'live',
-      archived_at: null,
       recipient: 'me@hadoku.me',
       direction: 'inbound',
       filtered_reason: 'blocked'
@@ -129,7 +109,7 @@ describe('GET /admin/export', () => {
       if (!json.data.nextCursor) break
       query = `?limit=2&cursor=${encodeURIComponent(json.data.nextCursor)}`
     }
-    expect(seen).toEqual(['old-archived', 'inbox', 'trashed', 'spam', 'quarantined', 'sent'])
+    expect(seen).toEqual(['old-read', 'inbox', 'trashed', 'spam', 'quarantined', 'sent'])
   })
 
   it('pages across two rows stored in the same millisecond', async () => {
@@ -166,7 +146,7 @@ describe('GET /admin/export', () => {
     const cron = await at('service')
     expect(cron.status).toBe(200)
     const body = (await cron.json()) as ExportBody
-    expect(body.data.rows.map(r => r.id)).toEqual(['old-archived', 'inbox'])
+    expect(body.data.rows.map(r => r.id)).toEqual(['old-read', 'inbox'])
     expect(body.data.nextCursor).not.toBeNull()
 
     expect((await at('friend')).status).toBe(403)

@@ -6,13 +6,7 @@
  * TypeScript: a post-filter is a filter that can be forgotten on one code path,
  * and the thing it separates is an ecosystem service from the operator's
  * private correspondence.
- *
- * Two tables, because the mailbox is two tables. `archiveOldSubmissions` moves
- * anything older than ARCHIVE_AFTER_DAYS into `contact_submissions_archive`, so
- * a feed that read only the live table would show a consumer 30 days of history
- * and call it the record. The archive keeps `email`, `message`, `created_at`
- * and `user_agent` — everything this feed reports — and drops only columns it
- * does not use (`direction`, `recipient`, `filtered_reason`, `resend_email_id`).
+
  */
 
 import { MAILFEED_INBOUND_USER_AGENT } from '../constants'
@@ -29,8 +23,6 @@ export interface MailfeedMessage {
   /** Parsed out of the stored `Subject: …\n\n…` envelope; null if absent. */
   subject: string | null
   body: string
-  /** Which table it came from. Purely informational. */
-  source: 'live' | 'archive'
 }
 
 export interface MailfeedPage {
@@ -112,7 +104,6 @@ interface RawRow {
   email: string
   message: string
   created_at: number
-  source: 'live' | 'archive'
 }
 
 export async function queryMailfeed(db: D1Database, q: MailfeedQuery): Promise<MailfeedPage> {
@@ -121,41 +112,33 @@ export async function queryMailfeed(db: D1Database, q: MailfeedQuery): Promise<M
 
   const binds: unknown[] = []
 
-  // Live rows. THREE exclusions, each load-bearing:
+  // FOUR exclusions, each load-bearing:
   //
   //  - `direction = 'inbound'` — an outbound row's `email` is the RECIPIENT, so
   //    without this a reply the operator once sent to someone at an in-scope
   //    domain would come back as if that domain had written to them.
+  //  - `user_agent` is Resend's — a web-form row is inbound too, but its
+  //    `email` is whatever the visitor typed, so it proves nothing about who
+  //    sent mail.
   //  - `filtered_reason IS NULL` — quarantined mail has not passed the inbound
   //    gate. Serving `blocked` mail here would let a sender the operator
   //    explicitly refused reach a consumer by forging a From domain, which is
   //    the one attack this feed is otherwise wide open to.
   //  - `status != 'deleted'` — a trashed mail is a mail the operator took back.
-  //
-  // `user_agent` is the inbound marker and the ONLY discriminator that survives
-  // archiving (the archive has no `direction` column), so it is applied to both
-  // halves rather than to the one that needs it.
   let sql = `
-    WITH merged AS (
-      SELECT id, email, message, created_at, 'live' AS source,
-             substr(lower(email), instr(lower(email), '@') + 1) AS sender_domain
-        FROM contact_submissions
-       WHERE direction = 'inbound'
-         AND user_agent = ?
-         AND filtered_reason IS NULL
-         AND spammed_at IS NULL
-         AND status != 'deleted'
-      UNION ALL
-      SELECT id, email, message, created_at, 'archive' AS source,
-             substr(lower(email), instr(lower(email), '@') + 1) AS sender_domain
-        FROM contact_submissions_archive
-       WHERE user_agent = ?
-         AND status != 'deleted'
-    )
-    SELECT id, email, message, created_at, source
-      FROM merged
+    SELECT id, email, message, created_at
+      FROM (
+        SELECT id, email, message, created_at,
+               substr(lower(email), instr(lower(email), '@') + 1) AS sender_domain
+          FROM contact_submissions
+         WHERE direction = 'inbound'
+           AND user_agent = ?
+           AND filtered_reason IS NULL
+           AND spammed_at IS NULL
+           AND status != 'deleted'
+      )
      WHERE ${domainSql}`
-  binds.push(MAILFEED_INBOUND_USER_AGENT, MAILFEED_INBOUND_USER_AGENT, ...domainBinds)
+  binds.push(MAILFEED_INBOUND_USER_AGENT, ...domainBinds)
 
   if (typeof q.since === 'number' && Number.isFinite(q.since)) {
     sql += ' AND created_at >= ?'
@@ -195,8 +178,7 @@ export async function queryMailfeed(db: D1Database, q: MailfeedQuery): Promise<M
       from: row.email,
       fromDomain: domainOfSender(row.email),
       subject,
-      body,
-      source: row.source
+      body
     }
   })
 
