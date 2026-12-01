@@ -2,15 +2,14 @@
  * Sender blocklist storage tests, against real D1.
  *
  * The cases that matter are the ones where a block could silently fail to hold:
- * outbound rows sharing the sender's address, the archive sweep reaching spam
- * before the 90-day purge does, and unblocking restoring mail to the wrong folder.
+ * outbound rows sharing the sender's address, the 90-day purge, and unblocking
+ * restoring mail to the wrong folder.
  */
 import { env } from 'cloudflare:test'
 import { describe, it, expect, beforeEach } from 'vitest'
 import {
   addToBlocklist,
   applyBlockToExistingMail,
-  archiveOldSubmissions,
   createSubmission,
   findBlockRule,
   getAllBlocklistEntries,
@@ -272,10 +271,9 @@ describe('spam retention', () => {
   beforeEach(async () => {
     await env.DB.prepare('DELETE FROM email_blocklist').run()
     await env.DB.prepare('DELETE FROM contact_submissions').run()
-    await env.DB.prepare('DELETE FROM contact_submissions_archive').run()
   })
 
-  async function makeSpam(spammedAgoDays: number, createdAgoDays = 1): Promise<string> {
+  async function makeSpam(spammedAgoDays: number): Promise<string> {
     const row = await createSubmission(env.DB, {
       name: 'info',
       email: 'info@cerebras.net',
@@ -286,9 +284,6 @@ describe('spam retention', () => {
       filtered_reason: 'blocked',
       spammed_at: Date.now() - spammedAgoDays * DAY
     })
-    await env.DB.prepare('UPDATE contact_submissions SET created_at = ? WHERE id = ?')
-      .bind(Date.now() - createdAgoDays * DAY, row.id)
-      .run()
     return row.id
   }
 
@@ -302,44 +297,6 @@ describe('spam retention', () => {
     await makeSpam(RETENTION_CONFIG.SPAM_RETENTION_DAYS + 5)
     expect(await purgeOldSpamSubmissions(env.DB)).toBe(1)
     expect(await spamRowCount()).toBe(0)
-  })
-
-  it('exempts spam from the 30-day archive sweep', async () => {
-    // The load-bearing one. The archive table has no filtered_reason/spammed_at
-    // columns, so spam that reached it would become ordinary old mail — invisible
-    // to the Spam folder and immortal, because the purge only scans
-    // contact_submissions. It must still be there after the sweep.
-    const id = await makeSpam(5, RETENTION_CONFIG.ARCHIVE_AFTER_DAYS + 10)
-
-    const archived = await archiveOldSubmissions(env.DB)
-
-    expect(archived).toBe(0)
-    expect(await reasonOf(id)).toBe('blocked')
-
-    const inArchive = await env.DB.prepare(
-      'SELECT id FROM contact_submissions_archive WHERE id = ?'
-    )
-      .bind(id)
-      .first()
-    expect(inArchive).toBeNull()
-  })
-
-  it('still archives ordinary old mail alongside exempt spam', async () => {
-    await makeSpam(5, RETENTION_CONFIG.ARCHIVE_AFTER_DAYS + 10)
-    const ordinary = await createSubmission(env.DB, {
-      name: 'friend',
-      email: 'friend@example.com',
-      message: 'old but wanted',
-      ip_address: null,
-      user_agent: null,
-      referrer: null
-    })
-    await env.DB.prepare('UPDATE contact_submissions SET created_at = ? WHERE id = ?')
-      .bind(Date.now() - (RETENTION_CONFIG.ARCHIVE_AFTER_DAYS + 10) * DAY, ordinary.id)
-      .run()
-
-    expect(await archiveOldSubmissions(env.DB)).toBe(1)
-    expect(await spamRowCount()).toBe(1)
   })
 
   it('keeps spam out of the inbox totals and the unread badge', async () => {

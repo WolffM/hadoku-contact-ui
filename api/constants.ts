@@ -88,17 +88,11 @@ export const DATABASE_CONFIG = {
   DEFAULT_PAGE_SIZE: 4096
 } as const
 
-// Archival and retention
+// Retention. Mail is kept forever: there is no age at which a message leaves
+// the mailbox. The only clocks are on mail the operator has already thrown out.
 export const RETENTION_CONFIG = {
   TRASH_RETENTION_DAYS: 7,
-  ARCHIVE_AFTER_DAYS: 30,
   // How long blocked-sender mail sits in Spam before it is hard-deleted.
-  //
-  // Longer than ARCHIVE_AFTER_DAYS on purpose, and that inversion is the whole
-  // reason spam is exempted from the archive sweep: a spam row must OUTLIVE the
-  // 30-day horizon in contact_submissions, because the archive table cannot
-  // represent it (no filtered_reason / spammed_at columns) and nothing reads the
-  // archive back. See archiveOldSubmissions.
   //
   // The clock runs from `spammed_at` — the moment of the block — not from when
   // the mail arrived, so blocking a sender you tolerated for a year gives you a
@@ -109,10 +103,11 @@ export const RETENTION_CONFIG = {
 // Inbound reconciliation — the sweep that makes the mailbox converge on what
 // Resend actually holds, instead of on whatever the webhook happened to catch.
 export const INBOUND_SYNC_CONFIG = {
-  // Must not exceed RETENTION_CONFIG.ARCHIVE_AFTER_DAYS. Mail older than the
-  // archive horizon has already been moved out of contact_submissions by daily
-  // maintenance; pulling it back in would re-archive it every night forever.
-  MAX_AGE_DAYS: RETENTION_CONFIG.ARCHIVE_AFTER_DAYS,
+  // How far back a sweep reads Resend's list. A bound on work, not on what is
+  // kept: the ledger, not this horizon, is what stops a sweep re-ingesting mail
+  // it has seen (a trashed and purged message included), and a webhook miss is
+  // caught within minutes, long before it is a month old.
+  MAX_AGE_DAYS: 30,
   // Resend caps `limit` at 100.
   PAGE_SIZE: 100,
   // Ceiling on a single sweep. 10 x 100 covers a month of mail an order of

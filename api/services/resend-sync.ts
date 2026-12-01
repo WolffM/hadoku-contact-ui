@@ -9,9 +9,9 @@
  * what Resend actually holds — which is the whole point of the mailbox.
  *
  * Idempotency comes from the inbound_email_ledger, NOT from the submissions
- * table: submissions get archived after ARCHIVE_AFTER_DAYS and hard-deleted
- * out of the trash, so a submissions-only check would resurrect old mail on
- * every poll.
+ * table: trashed and spam rows are hard-deleted on their clocks, so a
+ * submissions-only check would resurrect mail the operator threw out on every
+ * poll.
  *
  * API reference: https://resend.com/docs/api-reference/emails/list-received-emails
  */
@@ -112,10 +112,7 @@ export async function syncInboundEmails(
     truncated: false
   }
 
-  // Do not reach back past the archive horizon. Rows older than that have
-  // already been moved to contact_submissions_archive by daily maintenance;
-  // re-ingesting them would push archived mail back into the active inbox on
-  // every single poll.
+  // A bound on the walk, not on what is kept (INBOUND_SYNC_CONFIG.MAX_AGE_DAYS).
   const cutoff = Date.now() - INBOUND_SYNC_CONFIG.MAX_AGE_DAYS * 24 * 60 * 60 * 1000
 
   let after: string | undefined

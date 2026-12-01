@@ -1,7 +1,7 @@
 /**
  * Admin submission management routes
  *
- * CRUD operations, stats, archival, rate limit reset
+ * CRUD operations, search, stats, rate limit reset
  */
 
 import { Hono } from 'hono'
@@ -17,7 +17,6 @@ import {
   purgeOldDeletedSubmissions,
   getSubmissionStats,
   getDatabaseSize,
-  archiveOldSubmissions,
   getAppointmentsBySubmissionIds,
   type StoredAppointment,
   type SubmissionFilter,
@@ -25,7 +24,7 @@ import {
 } from '../../storage'
 import { cancelAppointmentForSubmission } from '../../services/appointment-cleanup'
 import { resetRateLimit } from '../../rate-limit'
-import { RETENTION_CONFIG } from '../../constants'
+import { MAX_SEARCH_TERMS, parseSearchTerms } from '../../utils/search-terms'
 import { adminOk } from './index'
 import type { AppContext } from '../../types'
 
@@ -74,8 +73,12 @@ export function createSubmissionRoutes() {
    *   mailbox            comma-separated addresses: only mail addressed to them
    *   exclude_mailbox    comma-separated addresses: mail addressed to none of them
    *   deleted=only       the trash instead of the live mailbox
+   *   q                  search: every term must appear in the message, its
+   *                      subject, or either address (utils/search-terms.ts)
    *
-   * With no filter this is the whole live mailbox, as it always was. `mailboxes`
+   * With no filter this is the whole live mailbox, as it always was. A search
+   * reaches every message ever kept, however old: a client holds only the
+   * newest pages, so a search over what it holds misses the rest. `mailboxes`
    * in the answer lists every mailbox holding mail, whatever the filter, so a
    * caller that left one out still knows it is there.
    */
@@ -95,10 +98,16 @@ export function createSubmissionRoutes() {
         return badRequest(c, 'deleted must be: only')
       }
 
+      const terms = parseSearchTerms(c.req.query('q') ?? '')
+      if (terms.length > MAX_SEARCH_TERMS) {
+        return badRequest(c, `At most ${MAX_SEARCH_TERMS} search terms`)
+      }
+
       const filter: SubmissionFilter = {
         mailboxes,
         excludeMailboxes,
-        deleted: deleted === 'only' ? 'only' : 'live'
+        deleted: deleted === 'only' ? 'only' : 'live',
+        terms
       }
 
       const submissions = await withAppointments(
@@ -264,28 +273,6 @@ export function createSubmissionRoutes() {
     } catch (error) {
       console.error('Error fetching stats:', error)
       return serverError(c, 'Failed to fetch statistics')
-    }
-  })
-
-  app.post('/archive', async c => {
-    try {
-      const body = (await c.req.json().catch(() => ({}))) as { daysOld?: number }
-      const daysOld = body.daysOld ? Number(body.daysOld) : RETENTION_CONFIG.ARCHIVE_AFTER_DAYS
-
-      if (daysOld < 1 || daysOld > 365) {
-        return badRequest(c, 'daysOld must be between 1 and 365')
-      }
-
-      const archivedCount = await archiveOldSubmissions(c.env.DB, daysOld)
-
-      return adminOk(c, {
-        success: true,
-        message: `Archived ${archivedCount} submission(s)`,
-        archivedCount
-      })
-    } catch (error) {
-      console.error('Error archiving submissions:', error)
-      return serverError(c, 'Failed to archive submissions')
     }
   })
 

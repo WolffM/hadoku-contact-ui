@@ -28,7 +28,6 @@ export const EventType = {
   DB_CAPACITY_OK: 'db_capacity_ok',
   DB_CAPACITY_WARNING: 'db_capacity_warn',
   DB_CAPACITY_CRITICAL: 'db_capacity_crit',
-  SUBMISSIONS_ARCHIVED: 'submissions_arch',
   TRASH_PURGED: 'trash_purged',
   SPAM_PURGED: 'spam_purged',
   EMAIL_SENT: 'email_sent',
@@ -197,17 +196,6 @@ export function logDbCapacity(t: Telemetry, percentUsed: number, sizeBytes: numb
     value2: sizeBytes,
     context: `${percentUsed.toFixed(1)}% used`,
     detail: `${(sizeBytes / 1024 / 1024).toFixed(2)} MB`
-  })
-}
-
-export function logArchive(t: Telemetry, archivedCount: number, daysOld: number): void {
-  logEvent(t, {
-    eventType: EventType.SUBMISSIONS_ARCHIVED,
-    severity: Severity.INFO,
-    value: archivedCount,
-    value2: daysOld,
-    context: `Archived ${archivedCount} submissions`,
-    detail: `older than ${daysOld} days`
   })
 }
 

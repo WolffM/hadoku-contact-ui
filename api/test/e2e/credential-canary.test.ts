@@ -9,7 +9,7 @@
  *
  * So the canary's contract has three parts, and all three are pinned here:
  *   1. a dead credential FAILS the job (the only path that pages a human)
- *   2. the retention steps still ran first (a dead token costs no archiving)
+ *   2. the retention steps still ran first (a dead token costs no purge)
  *   3. an unconfigured deployment is not a failure
  */
 import { env, SELF, fetchMock } from 'cloudflare:test'
@@ -28,15 +28,14 @@ async function runDaily() {
   })
 }
 
-/** A submission old enough that archiveOldSubmissions must move it. */
-async function seedArchivableSubmission(id: string) {
+/** A message trashed long enough ago that the trash purge must remove it. */
+async function seedPurgeableSubmission(id: string) {
   const longAgo = Date.now() - 400 * 24 * 60 * 60 * 1000
-  // No updated_at column on this table — created_at is the only clock.
   await env.DB.prepare(
-    `INSERT INTO contact_submissions (id, name, email, message, status, created_at)
-     VALUES (?, 'Old Row', 'old@example.com', 'archive me', 'read', ?)`
+    `INSERT INTO contact_submissions (id, name, email, message, status, created_at, deleted_at)
+     VALUES (?, 'Old Row', 'old@example.com', 'purge me', 'deleted', ?, ?)`
   )
-    .bind(id, longAgo)
+    .bind(id, longAgo, longAgo)
     .run()
 }
 
@@ -70,30 +69,22 @@ describe('daily maintenance — Google credential canary', () => {
   })
 
   // Ordering is the whole reason the canary sits last. If it threw first, one
-  // dead credential would silently stop archiving and purging every night.
+  // dead credential would silently stop purging every night.
   it('still completes the retention work before failing', async () => {
     fetchMock
       .get('https://oauth2.googleapis.com')
       .intercept({ path: '/token', method: 'POST' })
       .reply(400, JSON.stringify({ error: 'invalid_grant' }))
 
-    await seedArchivableSubmission('canary-archivable')
+    await seedPurgeableSubmission('canary-purgeable')
 
     const res = await runDaily()
     expect(res.status).toBe(500)
 
-    // Archiving MOVES the row: copy into contact_submissions_archive, then
-    // delete from the source, both in one db.batch(). So "archived" means gone
-    // from here and present there — not a status flip.
-    const source = await env.DB.prepare('SELECT id FROM contact_submissions WHERE id = ?')
-      .bind('canary-archivable')
+    const row = await env.DB.prepare('SELECT id FROM contact_submissions WHERE id = ?')
+      .bind('canary-purgeable')
       .first()
-    const archived = await env.DB.prepare('SELECT id FROM contact_submissions_archive WHERE id = ?')
-      .bind('canary-archivable')
-      .first()
-
-    expect(source).toBeNull()
-    expect(archived).not.toBeNull()
+    expect(row).toBeNull()
   })
 
   it('passes the job when the token still exchanges', async () => {

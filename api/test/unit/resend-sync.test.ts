@@ -3,7 +3,7 @@
  *
  * The sweep is what makes the command station converge on what Resend
  * actually holds, so the properties that matter are: it ingests what is
- * missing, it never double-ingests, it never resurrects archived mail, and it
+ * missing, it never double-ingests, it never walks past its horizon, and it
  * never replays an outward-facing forward.
  */
 import { env } from 'cloudflare:test'
@@ -352,10 +352,10 @@ describe('syncInboundEmails', () => {
     expect(await countSubmissions()).toBe(1)
   })
 
-  it('stops at the archive horizon instead of resurrecting archived mail', async () => {
-    // Older than MAX_AGE_DAYS: daily maintenance has already moved rows this
-    // old into contact_submissions_archive. Re-ingesting them would push them
-    // back into the active inbox on every poll, forever.
+  it('stops at its horizon instead of walking the whole account', async () => {
+    // Older than MAX_AGE_DAYS: the ledger would refuse a re-ingest anyway, but
+    // retrieving each one to find that out is the unbounded walk the horizon
+    // exists to prevent.
     const tooOld = new Date(
       Date.now() - (INBOUND_SYNC_CONFIG.MAX_AGE_DAYS + 5) * 24 * 60 * 60 * 1000
     ).toISOString()

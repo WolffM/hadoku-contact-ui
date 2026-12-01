@@ -40,9 +40,9 @@ export interface StoredSubmission {
  * operator has said:
  *
  *   not_whitelisted  nobody has vouched for this sender yet. Reviewable in
- *                    Filtered, kept on the ordinary archive schedule.
+ *                    Filtered, and kept like any other mail.
  *   blocked          the operator judged this sender unwanted. Spam folder,
- *                    exempt from archiving, destroyed after 90 days.
+ *                    destroyed after 90 days.
  *
  * Retrieval failures are deliberately NOT a reason: a mail whose body we could
  * not fetch is left unledgered so the next sweep retries it with a real body,
@@ -239,7 +239,23 @@ export interface SubmissionFilter {
    * and nothing else, `include` is both.
    */
   deleted?: 'live' | 'only' | 'include'
+  /**
+   * Lower-cased search terms (utils/search-terms.ts), every one of which must
+   * appear in the row. Empty or absent: no restriction.
+   */
+  terms?: readonly string[]
 }
+
+/**
+ * What a search term is matched against: the correspondent, both addresses and
+ * the stored message (the inbound subject line is glued onto its front).
+ *
+ * `char(10)` between the parts, so a term never matches across the seam of two
+ * columns. `instr`, not LIKE, so a `%` or `_` a person types is a character and
+ * not a wildcard. SQLite's `lower` folds ASCII only, so a term with an accented
+ * capital matches only the same capital.
+ */
+const SEARCH_HAYSTACK = `lower(name || char(10) || email || char(10) || coalesce(recipient, '') || char(10) || message)`
 
 /**
  * How many mailbox addresses one filter may name. Each is a bound parameter
@@ -266,6 +282,11 @@ function submissionWhere(filter: SubmissionFilter): { sql: string; binds: string
   if (excluded.length > 0) {
     clauses.push(`(recipient IS NULL OR recipient NOT IN (${excluded.map(() => '?').join(', ')}))`)
     binds.push(...excluded)
+  }
+
+  for (const term of filter.terms ?? []) {
+    clauses.push(`instr(${SEARCH_HAYSTACK}, ?) > 0`)
+    binds.push(term)
   }
 
   return { sql: clauses.length > 0 ? `WHERE ${clauses.join(' AND ')}` : '', binds }
@@ -402,11 +423,11 @@ export async function purgeOldDeletedSubmissions(db: D1Database): Promise<number
   const retentionMs = RETENTION_CONFIG.TRASH_RETENTION_DAYS * 24 * 60 * 60 * 1000
   const cutoffTime = Date.now() - retentionMs
 
-  // Same FK guard as archiveOldSubmissions: a soft-deleted submission an
-  // appointment still references cannot be hard-deleted (appointments.submission_id
-  // FK, no ON DELETE) — skip it until that appointment is gone, or the purge throws
-  // FOREIGN KEY constraint and daily-maintenance fails. IS NOT NULL: a NULL in a
-  // NOT IN set voids the predicate.
+  // A soft-deleted submission an appointment still references cannot be
+  // hard-deleted (appointments.submission_id FK, no ON DELETE) — skip it until
+  // that appointment is gone, or the purge throws FOREIGN KEY constraint and
+  // daily-maintenance fails. IS NOT NULL: a NULL in a NOT IN set voids the
+  // predicate.
   const result = await db
     .prepare(
       `DELETE FROM contact_submissions
@@ -464,71 +485,6 @@ export async function getSubmissionStats(db: D1Database): Promise<SubmissionStat
   return result ?? { total: 0, unread: 0, read: 0, archived: 0, deleted: 0, spam: 0 }
 }
 
-export async function archiveOldSubmissions(
-  db: D1Database,
-  daysOld: number = RETENTION_CONFIG.ARCHIVE_AFTER_DAYS
-): Promise<number> {
-  const cutoffTime = Date.now() - daysOld * 24 * 60 * 60 * 1000
-  const archivedAt = Date.now()
-
-  // The copy-then-delete must be BOTH idempotent and atomic. D1 auto-commits each
-  // statement, so a plain INSERT followed by a separate DELETE can leave rows
-  // copied into the archive but NOT removed from the source if the run is
-  // interrupted between them (dispatch timeout, worker eviction, a later step
-  // throwing). On the next run those rows still satisfy `created_at < cutoff`, the
-  // INSERT re-inserts ids already in the archive, and it dies on the archive's
-  // `id TEXT PRIMARY KEY` — a UNIQUE failure that throws before the DELETE runs, so
-  // the rows never leave the source and every subsequent night fails identically.
-  // (Masked for months by the old error-swallowing handler; the execution-log
-  // unification surfaced it 2026-07.) INSERT OR IGNORE makes the copy idempotent
-  // (an already-archived id is skipped, not an error, so a wedged split-state
-  // self-heals next run); db.batch() runs copy + delete as one transaction so they
-  // can never split again.
-  //
-  // `appointments.submission_id` is a FK -> contact_submissions(id) with no ON DELETE
-  // clause, so deleting an old submission a booked appointment still references fails
-  // with FOREIGN KEY constraint. (The old code never hit this — it died at the INSERT
-  // above first; fixing that surfaced the delete.) Exclude referenced submissions from
-  // BOTH the copy and the delete: a submission an appointment points at is still in
-  // use, so it stays active until that appointment is gone — never orphaned, never
-  // half-archived. The `IS NOT NULL` guard is required: a NULL in a NOT IN set makes
-  // the whole predicate unknown (nothing matches).
-  const notReferenced =
-    'id NOT IN (SELECT submission_id FROM appointments WHERE submission_id IS NOT NULL)'
-
-  // Spam is governed by its own clock and must never enter the archive.
-  //
-  // contact_submissions_archive carries none of the columns added after 0001 —
-  // no `filtered_reason`, no `spammed_at`, no `recipient`, no `direction`. A spam
-  // row that crossed the 30-day archive horizon would therefore come out the far
-  // side stripped of every marker that identified it as spam: indistinguishable
-  // from ordinary old mail, unreachable by the Spam folder (nothing reads the
-  // archive table), and untouchable by purgeOldSpamSubmissions, which scans
-  // contact_submissions alone. The 90-day deletion promise would be silently
-  // broken for every blocked sender at day 30, in the direction that KEEPS the
-  // mail forever. Excluding it here is what makes that promise keepable.
-  const notSpam = 'spammed_at IS NULL'
-  const [copyResult] = await db.batch([
-    db
-      .prepare(
-        `INSERT OR IGNORE INTO contact_submissions_archive
-			(id, name, email, message, status, created_at, archived_at, ip_address, user_agent, referrer)
-			SELECT id, name, email, message, status, created_at, ?, ip_address, user_agent, referrer
-			FROM contact_submissions
-			WHERE created_at < ? AND ${notReferenced} AND ${notSpam}`
-      )
-      .bind(archivedAt, cutoffTime),
-    db
-      .prepare(
-        `DELETE FROM contact_submissions
-         WHERE created_at < ? AND ${notReferenced} AND ${notSpam}`
-      )
-      .bind(cutoffTime)
-  ])
-
-  return copyResult.meta?.changes ?? 0
-}
-
 /**
  * Hard-delete spam whose SPAM_RETENTION_DAYS window has closed.
  *
@@ -536,7 +492,7 @@ export async function archiveOldSubmissions(
  * blocked, so a freshly-blocked backlog of year-old mail gets its full 90 days
  * of "actually, undo that" rather than evaporating on the next nightly run.
  *
- * Same appointments FK guard as the archive and trash sweeps — `appointments.submission_id`
+ * Same appointments FK guard as the trash purge — `appointments.submission_id`
  * references contact_submissions(id) with no ON DELETE clause, so deleting a row a
  * booked appointment still points at raises FOREIGN KEY constraint and fails the
  * whole daily-maintenance job. `IS NOT NULL` is required: a NULL inside a NOT IN

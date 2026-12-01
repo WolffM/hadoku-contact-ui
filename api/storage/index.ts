@@ -23,8 +23,7 @@ export {
   purgeOldDeletedSubmissions,
   purgeOldSpamSubmissions,
   releaseQuarantinedSubmissions,
-  getSubmissionStats,
-  archiveOldSubmissions
+  getSubmissionStats
 } from './submissions'
 
 export {

@@ -3,12 +3,11 @@
  * decision about.
  *
  * This exists because `contact_submissions` is NOT a durable record of what
- * arrived: archiveOldSubmissions() moves rows older than ARCHIVE_AFTER_DAYS
- * into contact_submissions_archive, and purgeOldDeletedSubmissions() hard-
- * deletes trashed ones. Deduping the reconciliation sync against the
- * submissions table alone would re-ingest every archived or deleted email on
- * the next poll — an inbox that resurrects its own trash. The ledger is never
- * purged, so "have we seen this id?" always has a truthful answer.
+ * arrived: purgeOldDeletedSubmissions() and purgeOldSpamSubmissions() hard-
+ * delete trashed and spam rows. Deduping the reconciliation sync against the
+ * submissions table alone would re-ingest every deleted email on the next
+ * poll — an inbox that resurrects its own trash. The ledger is never purged,
+ * so "have we seen this id?" always has a truthful answer.
  */
 
 export type InboundSource = 'webhook' | 'sync' | 'adopt'

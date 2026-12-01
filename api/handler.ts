@@ -17,7 +17,6 @@ import { createMailfeedRoutes } from './routes/mailfeed'
 import { createExportRoutes } from './routes/admin/export'
 import { createAppointmentsRoutes } from './routes/appointments'
 import {
-  archiveOldSubmissions,
   getDatabaseSize,
   purgeOldDeletedSubmissions,
   purgeOldSpamSubmissions,
@@ -29,7 +28,6 @@ import { isWhitelistEnforced } from './services/inbound-ingest'
 import { RETENTION_CONFIG } from './constants'
 import {
   logDbCapacity,
-  logArchive,
   logTrashPurge,
   logSpamPurge,
   logMeetingLinkFailed,
@@ -47,22 +45,19 @@ async function handleScheduled(env: ContactEnv, t: Telemetry): Promise<void> {
   // and logged a local `scheduled_run` breadcrumb, so the route always returned
   // success and the central record lied.) The execution-log record in
   // monitoring-api is now the single source of truth — no local breadcrumb.
-  const archivedCount = await archiveOldSubmissions(env.DB, RETENTION_CONFIG.ARCHIVE_AFTER_DAYS)
-  console.log(
-    `Archived ${archivedCount} submission(s) older than ${RETENTION_CONFIG.ARCHIVE_AFTER_DAYS} days`
-  )
-  logArchive(t, archivedCount, RETENTION_CONFIG.ARCHIVE_AFTER_DAYS)
-
+  //
+  // Mail itself is never swept: there is no age at which a message leaves the
+  // mailbox. Only the trash and spam have clocks, and both are the operator's
+  // own decision to be rid of a message.
   const purgedCount = await purgeOldDeletedSubmissions(env.DB)
   console.log(
     `Purged ${purgedCount} deleted submission(s) older than ${RETENTION_CONFIG.TRASH_RETENTION_DAYS} days`
   )
   logTrashPurge(t, purgedCount, RETENTION_CONFIG.TRASH_RETENTION_DAYS)
 
-  // Spam's own clock. It runs after the archive step by necessity rather than
-  // taste: archiveOldSubmissions skips `spammed_at IS NOT NULL` rows entirely, so
-  // this is the ONLY thing that ever removes blocked mail from the table. If it
-  // stops running, spam accumulates forever instead of failing loudly.
+  // Spam's own clock, and the ONLY thing that ever removes blocked mail from
+  // the table. If it stops running, spam accumulates forever instead of failing
+  // loudly.
   const spamPurgedCount = await purgeOldSpamSubmissions(env.DB)
   console.log(
     `Purged ${spamPurgedCount} spam submission(s) blocked more than ${RETENTION_CONFIG.SPAM_RETENTION_DAYS} days ago`
@@ -105,13 +100,12 @@ async function handleScheduled(env: ContactEnv, t: Telemetry): Promise<void> {
 
     if (dbSize.warning) {
       console.warn('WARNING: Database capacity threshold exceeded!')
-      console.warn('Consider archiving more aggressively or cleaning up old data')
     }
   }
 
   // The Google Calendar credential canary. Deliberately LAST: every retention
   // step above has already run and committed by the time this can throw, so a
-  // dead meeting credential never costs a night of archiving or purging.
+  // dead meeting credential never costs a night of purging.
   //
   // It throws rather than logging because throwing is the only thing here that
   // reaches a human. logEvent() writes a service_events row, which nothing pages
@@ -212,7 +206,7 @@ export function createContactHandler(basePath = '/contact/api', options?: Contac
   // Internal endpoint: inbound mail reconciliation.
   //
   // Separate from run-daily because the cadences are genuinely different — the
-  // archive/purge sweep is a nightly housekeeping job, whereas this is what
+  // purge sweep is a nightly housekeeping job, whereas this is what
   // makes the mailbox trustworthy and wants to run every few minutes. Folding
   // it into daily maintenance would mean a webhook miss stays invisible for up
   // to 24 hours, which is the failure this whole change exists to remove.

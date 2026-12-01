@@ -88,6 +88,12 @@ The list can be read one mailbox at a time, or with chosen mailboxes left
 out, so an address that collects automated notifications does not push
 everything else off the first page.
 
+Mail is kept forever: nothing leaves the inbox for being old. Search runs
+here, over every message ever kept, so a sender who wrote a year ago is
+found as easily as one who wrote today. Every word must match somewhere in
+the sender, the address, the subject or the body, and a phrase in quotes
+matches whole.
+
 An emailed message's attachments are listed under it and open from there. A
 PDF or a photo opens in the browser, so tickets show on a phone without a
 download step; every other file downloads, because a file a sender attached
@@ -98,7 +104,9 @@ they are asked for, so this covers mail from before the feature existed too.
 **How to use it.** The operator's admin screen elsewhere on the platform
 calls this app's admin API; there is no separate login here.
 
-**What it does not do.** Nothing here is reachable without admin tier. An
+**What it does not do.** Nothing here is reachable without admin tier. Only
+the trash (a week after deleting) and spam (90 days after blocking) are ever
+destroyed. An
 attachment lives only as long as Resend keeps the email it came on; after
 that the inbox still shows the message but says the file is gone.
 
@@ -155,7 +163,7 @@ sender that are still live in the inbox.
 ## Mailbox export
 
 **What it does.** An admin-only read of every stored message, oldest first, a
-page at a time: inbox, sent, trash, spam, quarantined and archived alike. It is
+page at a time: inbox, sent, trash, spam and quarantined alike. It is
 there so a second copy of the mail can be kept outside this database, where the
 retention sweeps cannot reach it.
 

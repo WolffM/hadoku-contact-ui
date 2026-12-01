@@ -365,7 +365,7 @@ Two things now make it visible:
   a human.
 
 The canary runs **last** on purpose, after every retention step has committed,
-so a dead meeting credential never costs a night of archiving or purging. Its
+so a dead meeting credential never costs a night of purging. Its
 error message says so explicitly, because the Discord alert is titled with the
 job and would otherwise read as a broken purge.
 
@@ -445,6 +445,7 @@ the submission's columns with the appointment's.
 | `mailbox`         | comma-separated addresses — only mail addressed to them    |
 | `exclude_mailbox` | comma-separated addresses — mail addressed to none of them |
 | `deleted=only`    | the trash; without it the trash is never in the answer     |
+| `q`               | search: every term in the row (`utils/search-terms.ts`)    |
 
 No filter is the whole live mailbox. The filters exist because sorting rows
 into folders AFTER downloading them stops working when one mailbox outnumbers
@@ -459,6 +460,23 @@ mailbox out of its read can still draw its folder.
 The appointment lookup behind the list is chunked, so `limit` is no longer
 capped at D1's 100 bound parameters. Pinned by
 `api/test/e2e/submission-filters.test.ts`.
+
+## Mail is kept forever, and search reaches all of it
+
+No sweep ages mail out of `contact_submissions`. Only the trash (7 days after
+the delete) and spam (90 days after the block) are ever destroyed, and both
+are the operator throwing a message out. Until 2026-12-01 daily maintenance
+moved every message older than 30 days into `contact_submissions_archive`,
+which nothing on the mail screen reads, so a month-old message left the screen
+and its search. Migration 0014 put the archive back; the empty table goes in a
+later migration, once export and mailfeed stop reading it.
+
+`q` matches each term with `instr` over the lower-cased name, address,
+recipient and stored message (subject included), so `%` and `_` are plain
+characters. A client holds only the newest pages, so it must send its query
+here: filtering what it holds cannot find older mail. Terms use the command
+station's grammar (whitespace-separated, `"quoted phrase"`), at most
+`MAX_SEARCH_TERMS`. Pinned by `api/test/e2e/submission-search.test.ts`.
 
 ## The mailbox export
 
@@ -477,8 +495,8 @@ four columns the archive does not have.
 | `cursor` | the `nextCursor` of the previous page                      |
 | `limit`  | 1 to 200, default 100; anything else is a 400, not a clamp |
 
-It exists because the retention sweeps destroy or thin rows (trash after 7 days,
-spam after 90, the archive's dropped columns after 30) and this database had no
+It exists because the retention sweeps destroy rows (trash after 7 days, spam
+after 90; until 2026-12-01 an archive also dropped columns after 30) and this database had no
 copy of its own. `created_at` is this database's clock at insert, so the
 `(created_at, id)` order is insertion order and a consumer that re-reads a short
 overlap behind its last cursor misses nothing. Pinned by

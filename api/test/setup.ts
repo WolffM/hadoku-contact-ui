@@ -14,6 +14,7 @@
  */
 import { env } from 'cloudflare:test'
 import { beforeEach } from 'vitest'
+import { splitStatements } from './sql'
 
 // @ts-expect-error — .sql imports handled by vite plugin
 import migration0001 from '../migrations/0001_create_contact_tables.sql'
@@ -41,27 +42,8 @@ import migration0011 from '../migrations/0011_drop_shared_hours.sql'
 import migration0012 from '../migrations/0012_confirmation_delivery.sql'
 // @ts-expect-error — .sql imports handled by vite plugin
 import migration0013 from '../migrations/0013_drop_unwritten_flags.sql'
-
-/**
- * Split SQL into individual statements, stripping comments.
- *
- * Comments are stripped BEFORE the split, not after. Splitting first means a
- * `;` inside a `--` comment cuts the statement it documents in half, and the
- * two halves then fail as "incomplete input" — an error that points at the
- * migration runner rather than at the prose that actually caused it. Migration
- * 0008 hit exactly that.
- *
- * Still not a real SQL parser: a `;` inside a quoted string literal would split
- * wrongly too. No migration has one, and the ones that come closest (0005's
- * seeded template bodies) contain no semicolons.
- */
-function splitStatements(sql: string): string[] {
-  return sql
-    .replace(/--[^\n]*/g, '')
-    .split(';')
-    .map(s => s.trim())
-    .filter(s => s.length > 0)
-}
+// @ts-expect-error — .sql imports handled by vite plugin
+import migration0014 from '../migrations/0014_unarchive_mail.sql'
 
 const migrations = [
   migration0001,
@@ -76,7 +58,8 @@ const migrations = [
   migration0010,
   migration0011,
   migration0012,
-  migration0013
+  migration0013,
+  migration0014
 ]
 const migrationStatements = migrations.flatMap(splitStatements)
 
