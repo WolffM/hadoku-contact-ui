@@ -90,6 +90,14 @@ async function countSubmissions(where = '1=1', ...binds: unknown[]): Promise<num
   return row?.n ?? 0
 }
 
+/**
+ * For the test whose writes are the production ingest path itself: cap + 5
+ * ingests at about six sequential D1 statements each. A mitigation for #34,
+ * whose cause is #57: on CI each statement is a commit to a database under
+ * TMPDIR, which is disk, and under a burst that test ran 5.3 s against 5 s.
+ */
+const ingestWalk = { timeout: 15_000 }
+
 describe('syncInboundEmails', () => {
   beforeEach(async () => {
     await env.DB.prepare('DELETE FROM contact_submissions').run()
@@ -386,7 +394,7 @@ describe('syncInboundEmails', () => {
     expect(await countSubmissions()).toBe(1)
   })
 
-  it('caps ingests per run and drains the backlog over successive runs', async () => {
+  it('caps ingests per run and drains the backlog over successive runs', ingestWalk, async () => {
     // The regression this pins: the first production sweep ingested 26 emails,
     // each costing a sequential Resend retrieve, overran mgmt-api's 15s cron
     // dispatch, and paged "contact api unavailable" for work that had actually
@@ -430,13 +438,15 @@ describe('syncInboundEmails', () => {
       text: 'body'
     }))
 
-    for (const e of emails) {
-      await recordInboundEmail(env.DB, {
-        resendEmailId: e.id,
-        source: 'webhook',
-        outcome: 'stored'
-      })
-    }
+    // Seeded in one batch: 150 separate inserts were 150 commits to a database
+    // that lives under TMPDIR, which is disk on CI, and they alone ran this test
+    // past its timeout on a busy runner (#34). The sweep under test makes two
+    // list calls and two ledger reads.
+    const ledger = env.DB.prepare(
+      `INSERT INTO inbound_email_ledger (resend_email_id, submission_id, ingested_at, source, outcome)
+       VALUES (?, NULL, ?, 'webhook', 'stored')`
+    )
+    await env.DB.batch(emails.map(e => ledger.bind(e.id, Date.now())))
 
     const { fetchImpl, calls } = makeResend(emails)
     const result = await syncInboundEmails(testEnv(), fetchImpl)

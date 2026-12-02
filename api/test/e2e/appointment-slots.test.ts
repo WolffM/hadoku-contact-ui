@@ -48,6 +48,14 @@ function nextUtcWeekday(targetDay: number, minDaysOut = 5): string {
   return d.toISOString().split('T')[0]
 }
 
+/**
+ * For the two tests that walk every day of the window, one request per day. A
+ * mitigation for #34, whose cause is #57: in miniflare every D1 query is a
+ * commit to a database under TMPDIR, which is disk on CI, so a walk of ~72
+ * queries ran 3.7 s on a busy runner against the 5 s default.
+ */
+const dayWalk = { timeout: 15_000 }
+
 async function fetchSlots(date: string, duration: number) {
   return SELF.fetch(
     `https://test.com/contact/api/appointments/slots?date=${date}&duration=${duration}`
@@ -220,7 +228,7 @@ describe('Appointment Slots Integration', () => {
      * nor offer one it would refuse. Both now read the same `rejectDate`, so this
      * walks the next month and asserts they agree on every single day.
      */
-    it('agrees with the slots endpoint on every date in the window', async () => {
+    it('agrees with the slots endpoint on every date in the window', dayWalk, async () => {
       const response = await SELF.fetch('https://test.com/contact/api/appointments/config')
       const config = (await response.json()) as BookingWindow & { slotDurations: number[] }
 
@@ -358,7 +366,7 @@ describe('Appointment Slots Integration', () => {
      * and every weekday it omits must have none. This is the invariant the whole
      * change rests on: no clickable date without times behind it.
      */
-    it('never names a date whose slot list comes back empty', async () => {
+    it('never names a date whose slot list comes back empty', dayWalk, async () => {
       const { from, to } = nextDays(35)
       const { dates } = (await (await fetchAvailability(30, from, to)).json()) as {
         dates: Record<string, number>

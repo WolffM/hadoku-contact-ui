@@ -35,21 +35,23 @@ interface Row {
   filtered_reason?: string | null
 }
 
-async function insert(row: Row) {
-  await env.DB.prepare(
+function insertStatement(row: Row) {
+  return env.DB.prepare(
     `INSERT INTO contact_submissions
       (id, name, email, message, status, created_at, recipient, direction, filtered_reason)
      VALUES (?, 'Sender', 'sender@example.com', 'Subject: hi\n\nbody', ?, ?, ?, ?, ?)`
+  ).bind(
+    row.id,
+    row.status ?? 'unread',
+    Date.now() - row.age,
+    row.recipient,
+    row.direction ?? 'inbound',
+    row.filtered_reason ?? null
   )
-    .bind(
-      row.id,
-      row.status ?? 'unread',
-      Date.now() - row.age,
-      row.recipient,
-      row.direction ?? 'inbound',
-      row.filtered_reason ?? null
-    )
-    .run()
+}
+
+async function insert(row: Row) {
+  await insertStatement(row).run()
 }
 
 describe('submission list filters', () => {
@@ -143,9 +145,14 @@ describe('submission list filters', () => {
   })
 
   it('a page past 100 rows answers instead of failing on the appointment lookup', async () => {
-    for (let i = 0; i < 120; i++) {
-      await insert({ id: `bulk-${i}`, recipient: 'pypi@hadoku.me', age: 2_000_000 + i })
-    }
+    // One batch, one commit. D1's test database lives under TMPDIR, which is
+    // disk on CI, so 120 separate INSERTs were 120 commits and alone ran this
+    // test past its timeout on a busy runner (#34).
+    await env.DB.batch(
+      Array.from({ length: 120 }, (_, i) =>
+        insertStatement({ id: `bulk-${i}`, recipient: 'pypi@hadoku.me', age: 2_000_000 + i })
+      )
+    )
     const { status, data } = await list('?limit=250')
     expect(status).toBe(200)
     expect(data.submissions).toHaveLength(127)
