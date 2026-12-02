@@ -99,6 +99,19 @@ async function clearKv(kv: KVNamespace) {
   } while (cursor)
 }
 
+/**
+ * Let the event loop go idle once, so the test's timeout starts from the real
+ * time. D1 runs inside this same workerd, so a chain of D1 awaits never goes
+ * idle, and a timer set at the end of one starts from the clock as it was at
+ * the last idle moment. On a slow disk that is seconds stale, and a test's 5 s
+ * timeout fired 787 ms in (#58). A 1 ms timer is the cheapest wait that has to
+ * go idle.
+ */
+function refreshTimerClock() {
+  return new Promise(resolve => setTimeout(resolve, 1))
+}
+
 beforeEach(async () => {
   await Promise.all([resetDatabase(env.DB), clearKv(env.RATE_LIMIT_KV), clearKv(env.TEMPLATES_KV)])
+  await refreshTimerClock()
 })
