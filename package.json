@@ -78,8 +78,8 @@
     "wrangler": "^4.14.4"
   },
   "dependencies": {
-    "@wolffm/logger": "1.4.5",
-    "@wolffm/prefs-client": "^1.2.3",
+    "@wolffm/logger": "1.4.6",
+    "@wolffm/prefs-client": "^1.2.4",
     "date-fns": "^4.1.0",
     "hono": "^4.7.10",
     "react-calendar": "^6.0.0",
