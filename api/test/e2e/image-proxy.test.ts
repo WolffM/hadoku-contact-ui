@@ -2,7 +2,8 @@
  * The mail image proxy: a remote image an email refers to, fetched by
  * contact-api so the reader's browser never contacts the sender's host.
  */
-import { SELF, fetchMock } from 'cloudflare:test'
+import { SELF } from 'cloudflare:test'
+import { fetchMock } from '../fetch-mock'
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { proxiableUrl } from '../../services/image-proxy'
 

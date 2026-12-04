@@ -13,3 +13,11 @@ allowBuilds:
 minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   - '@wolffm/*'
+
+# Security floors for transitive deps a parent pins exactly, so `pnpm update`
+# cannot move them. Each is range-scoped to the vulnerable versions: once the
+# parent ships a patched pin, the override matches nothing and can go (#37).
+overrides:
+  # miniflare (via wrangler and @cloudflare/vitest-plugin) pins ws 8.21.0:
+  # GHSA-37g9-w4hg-h9qr, unbounded automatic pong responses.
+  'ws@>=8.0.0 <8.23.0': ^8.23.0

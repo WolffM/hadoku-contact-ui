@@ -8,7 +8,8 @@
  * - Meeting link generation
  * - Platform validation
  */
-import { env, SELF, fetchMock } from 'cloudflare:test'
+import { env, SELF } from 'cloudflare:test'
+import { fetchMock } from '../fetch-mock'
 import { describe, it, expect, beforeEach } from 'vitest'
 import { weeklyHoursFrom } from '../../utils/booking-window'
 

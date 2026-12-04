@@ -8,7 +8,8 @@
  * non-admin tier, a reused or expired ticket, a malformed subprotocol, too many
  * sockets, a client that talks back, and a socket that outlives its session.
  */
-import { env, SELF, fetchMock, runInDurableObject, runDurableObjectAlarm } from 'cloudflare:test'
+import { env, SELF, runInDurableObject, runDurableObjectAlarm } from 'cloudflare:test'
+import { fetchMock } from '../fetch-mock'
 import { describe, it, expect, beforeAll, beforeEach, afterEach } from 'vitest'
 import {
   CLOSE_REAUTH,

@@ -14,7 +14,8 @@
  *
  * If any layer is silently broken in the future, this test catches it.
  */
-import { env, SELF, fetchMock } from 'cloudflare:test'
+import { env, SELF } from 'cloudflare:test'
+import { fetchMock } from '../fetch-mock'
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 
 interface CapturedRequest {

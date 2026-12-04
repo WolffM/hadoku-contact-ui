@@ -39,7 +39,7 @@ jobs:
           NODE_AUTH_TOKEN: ${{ steps.pnpm.outputs.npm-token }}
         run: pnpm --config.store-dir=${{ runner.tool_cache }}/pnpm-store install --frozen-lockfile
 
-      - name: e2e (Miniflare, vitest-pool-workers — no network, no key)
+      - name: e2e (Miniflare, @cloudflare/vitest-plugin — no network, no key)
         run: pnpm test:e2e:ci
 
       - name: Report results to the fleet e2e store

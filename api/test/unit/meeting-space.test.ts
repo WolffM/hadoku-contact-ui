@@ -8,7 +8,7 @@
  * into the main guild, which is precisely what a private space exists to
  * prevent. A failed provision must therefore produce NO link, not a fallback.
  */
-import { fetchMock } from 'cloudflare:test'
+import { fetchMock } from '../fetch-mock'
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import {
   provisionMeetingSpace,

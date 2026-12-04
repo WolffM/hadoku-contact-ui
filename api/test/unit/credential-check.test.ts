@@ -8,7 +8,7 @@
  * against wrangler.test.toml's bindings, so unsetting a binding on `env` does
  * not change what the worker sees.
  */
-import { fetchMock } from 'cloudflare:test'
+import { fetchMock } from '../fetch-mock'
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { checkCalendarCredential } from '../../services/google-meet'
 

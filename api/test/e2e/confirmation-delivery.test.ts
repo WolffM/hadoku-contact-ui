@@ -6,7 +6,8 @@
  * acknowledged and dropped: the 2026-11-21 booking's event arrived one second
  * after the booking and left no trace.
  */
-import { env, SELF, fetchMock } from 'cloudflare:test'
+import { env, SELF } from 'cloudflare:test'
+import { fetchMock } from '../fetch-mock'
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { postSigned } from './webhook-helpers'
 

@@ -6,7 +6,8 @@
  * anything from a non-whitelisted sender, which meant the only way to read
  * your own mail was the Resend dashboard.
  */
-import { env, SELF, fetchMock } from 'cloudflare:test'
+import { env, SELF } from 'cloudflare:test'
+import { fetchMock } from '../fetch-mock'
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { addToWhitelist } from '../../storage'
 import { EMAIL_CONFIG } from '../../constants'

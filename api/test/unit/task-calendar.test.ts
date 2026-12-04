@@ -6,7 +6,7 @@
  * throw) so a calendar failure can't fail the booking. The delete path carries
  * the same discipline, plus idempotency: a 404 is a no-op success.
  */
-import { fetchMock } from 'cloudflare:test'
+import { fetchMock } from '../fetch-mock'
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import {
   buildAppointmentNotes,

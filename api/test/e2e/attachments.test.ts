@@ -6,7 +6,8 @@
  * file, because ingest kept only text and html. These drive the admin routes
  * that list and stream attachments from Resend by the row's resend_email_id.
  */
-import { env, SELF, fetchMock } from 'cloudflare:test'
+import { env, SELF } from 'cloudflare:test'
+import { fetchMock } from '../fetch-mock'
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 
 const ADMIN_HEADERS = { 'X-Edge-Auth': 'test-edge-secret', 'X-Hadoku-Tier': 'admin' }
@@ -193,7 +194,7 @@ describe('GET /contact/api/admin/submissions/:id/attachments/:attachmentId', () 
 
     const response = await get(`/submissions/sub-tickets/attachments/${PDF_ID}`)
     expect(response.status).toBe(200)
-    expect(await response.text()).toBe(PDF_BYTES)
+    expect(new TextDecoder().decode(await response.arrayBuffer())).toBe(PDF_BYTES)
     expect(response.headers.get('Content-Type')).toBe('application/pdf')
     expect(response.headers.get('Content-Disposition')).toBe(
       `inline; filename="Tickets.pdf"; filename*=UTF-8''Tickets.pdf`

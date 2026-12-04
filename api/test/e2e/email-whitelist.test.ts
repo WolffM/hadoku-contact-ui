@@ -6,7 +6,8 @@
  * - Non-whitelisted emails with invalid referrer are rejected
  * - Auto-whitelisting on admin reply
  */
-import { env, SELF, fetchMock } from 'cloudflare:test'
+import { env, SELF } from 'cloudflare:test'
+import { fetchMock } from '../fetch-mock'
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { addToWhitelist } from '../../storage'
 

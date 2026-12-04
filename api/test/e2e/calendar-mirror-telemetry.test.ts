@@ -5,7 +5,8 @@
  * The 2026-11-21 booking's mirror left no /task/api request and no record of
  * why. These pin that the outcome is now always written down, both ways.
  */
-import { env, fetchMock, createExecutionContext, waitOnExecutionContext } from 'cloudflare:test'
+import { env, createExecutionContext, waitOnExecutionContext } from 'cloudflare:test'
+import { fetchMock } from '../fetch-mock'
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import worker from '../../test-entry'
 import { __resetCalendarBoardCache } from '../../services/task-calendar'

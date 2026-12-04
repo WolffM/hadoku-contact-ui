@@ -3,7 +3,7 @@
  *
  * Mocks the OAuth token exchange and Calendar event creation calls.
  */
-import { fetchMock } from 'cloudflare:test'
+import { fetchMock } from '../fetch-mock'
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { createGoogleMeetEvent } from '../../services/google-meet'
 

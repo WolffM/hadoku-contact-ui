@@ -4,7 +4,8 @@
  * Tests the admin send-email endpoint against real D1/KV
  * with fetchMock for the Resend API.
  */
-import { SELF, fetchMock } from 'cloudflare:test'
+import { SELF } from 'cloudflare:test'
+import { fetchMock } from '../fetch-mock'
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 
 const ADMIN_HEADERS = {

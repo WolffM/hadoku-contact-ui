@@ -12,7 +12,8 @@
  *   2. the retention steps still ran first (a dead token costs no purge)
  *   3. an unconfigured deployment is not a failure
  */
-import { env, SELF, fetchMock } from 'cloudflare:test'
+import { env, SELF } from 'cloudflare:test'
+import { fetchMock } from '../fetch-mock'
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 
 const CRON_HEADERS = {

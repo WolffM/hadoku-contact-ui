@@ -7,7 +7,8 @@
  * on, a fake EDGE_ROUTER binding that records what telemetry posts, and the
  * DoH resolver mocked.
  */
-import { env, fetchMock, createExecutionContext, waitOnExecutionContext } from 'cloudflare:test'
+import { env, createExecutionContext, waitOnExecutionContext } from 'cloudflare:test'
+import { fetchMock } from '../fetch-mock'
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import worker from '../../test-entry'
 import type { ContactEnv } from '../../types'

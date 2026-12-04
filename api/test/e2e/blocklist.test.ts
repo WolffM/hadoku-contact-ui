@@ -5,7 +5,8 @@
  * consults the whitelist before the blocklist, and a web-form submission that
  * auto-whitelists the very sender that was just blocked.
  */
-import { env, SELF, fetchMock } from 'cloudflare:test'
+import { env, SELF } from 'cloudflare:test'
+import { fetchMock } from '../fetch-mock'
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { addToWhitelist, findBlockRule } from '../../storage'
 import { EMAIL_CONFIG } from '../../constants'

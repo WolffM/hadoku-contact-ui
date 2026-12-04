@@ -8,7 +8,8 @@
  *              (full mock path covered in unit tests for createGoogleMeetEvent)
  *   - teams:   removed from VALID_PLATFORMS — bookings rejected by validation
  */
-import { env, SELF, fetchMock } from 'cloudflare:test'
+import { env, SELF } from 'cloudflare:test'
+import { fetchMock } from '../fetch-mock'
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 
 function futureDate(days: number): string {

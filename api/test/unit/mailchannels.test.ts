@@ -4,7 +4,7 @@
  * Tests the MailChannels email provider using fetchMock
  * instead of mocking global.fetch.
  */
-import { fetchMock } from 'cloudflare:test'
+import { fetchMock } from '../fetch-mock'
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { MailChannelsProvider } from '../../email/mailchannels'
 
