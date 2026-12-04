@@ -59,7 +59,7 @@
     "@typescript-eslint/parser": "^8.74.0",
     "@vitejs/plugin-react": "^5.2.0",
     "@wolffm/catalogue": "^1.0.18",
-    "@wolffm/e2e-harness": "^0.2.71",
+    "@wolffm/e2e-harness": "^0.2.72",
     "@wolffm/task-ui-components": "4.23.52",
     "@wolffm/themes": "5.14.22",
     "eslint": "^9.39.5",
