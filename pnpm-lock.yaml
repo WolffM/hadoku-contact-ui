@@ -52,8 +52,8 @@ importers:
         specifier: ^1.0.18
         version: 1.0.18
       '@wolffm/e2e-harness':
-        specifier: ^0.2.72
-        version: 0.2.72(@playwright/test@1.65.1)(vitest@4.1.12(vite@7.3.8))
+        specifier: ^0.2.73
+        version: 0.2.73(@playwright/test@1.65.1)(vitest@4.1.12(vite@7.3.8))
       '@wolffm/task-ui-components':
         specifier: 4.23.52
         version: 4.23.52(@wolffm/themes@5.14.22(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1046,8 +1046,8 @@ packages:
     resolution: {integrity: sha512-ZnW1nQ9AkF7SiFWXM0Up+BnR7IuYnMZiTvJmiw8eZZ67h3UcUx2Ks4Zf8QxRpiAp6IMP85wTTLLK0HnGK0cMwQ==, tarball: https://npm.pkg.github.com/download/@wolffm/catalogue/1.0.18/a5d75f88b8a3a2e01c2be28c4788fe17d738113d}
     engines: {node: '>=18'}
 
-  '@wolffm/e2e-harness@0.2.72':
-    resolution: {integrity: sha512-ru8cTg27Oi7ZfQnU1Phv5Rpb9CqYzuwGjqviZLoMQOvNZyyqtFlnncWo3jKYdfF89uDLkOOUFlhzWpG7knxMfw==, tarball: https://npm.pkg.github.com/download/@wolffm/e2e-harness/0.2.72/26aab0e2c1d0f362b41f8297ec48cb481c6c985c}
+  '@wolffm/e2e-harness@0.2.73':
+    resolution: {integrity: sha512-S7+zQfXlh34BE84WZJZbsIilcQmuBCgTU2DbGWZ2wVDYNA1H13cttNdwUBi7q4a4D5Kt0oWEJ4EPOgigeWoClg==, tarball: https://npm.pkg.github.com/download/@wolffm/e2e-harness/0.2.73/d0a75c4a8fdb08bd791103e00cef0cd7eed49efa}
     engines: {node: '>=18'}
     peerDependencies:
       '@playwright/test': '>=1.50.0'
@@ -3595,7 +3595,7 @@ snapshots:
 
   '@wolffm/catalogue@1.0.18': {}
 
-  '@wolffm/e2e-harness@0.2.72(@playwright/test@1.65.1)(vitest@4.1.12(vite@7.3.8))':
+  '@wolffm/e2e-harness@0.2.73(@playwright/test@1.65.1)(vitest@4.1.12(vite@7.3.8))':
     dependencies:
       '@playwright/test': 1.65.1
       '@wolffm/shared-vendor': 0.1.7
