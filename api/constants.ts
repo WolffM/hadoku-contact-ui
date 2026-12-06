@@ -187,4 +187,3 @@ export type AppointmentPlatform = (typeof APPOINTMENT_CONFIG.VALID_PLATFORMS)[nu
 export type StoredAppointmentPlatform = (typeof APPOINTMENT_CONFIG.STORED_PLATFORMS)[number]
 export type TemplateType = (typeof TEMPLATE_CONFIG.TEMPLATE_TYPES)[number]
 export type TemplateStatus = (typeof TEMPLATE_CONFIG.TEMPLATE_STATUSES)[number]
-export type AppointmentDuration = (typeof APPOINTMENT_CONFIG.VALID_DURATIONS)[number]

@@ -11,7 +11,7 @@
  * captured delivery being replayed later.
  */
 
-export const SVIX_TOLERANCE_SECONDS = 5 * 60
+const SVIX_TOLERANCE_SECONDS = 5 * 60
 
 export type SvixVerdict = 'ok' | 'missing-headers' | 'stale' | 'bad-signature'
 

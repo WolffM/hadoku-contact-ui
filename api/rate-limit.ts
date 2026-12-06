@@ -135,11 +135,3 @@ export async function recordSubmission(
 ): Promise<void> {
   return recordRequest(kv, ipAddress, makeConfig(overrides))
 }
-
-export async function getRateLimitStatus(
-  kv: KVNamespace,
-  ipAddress: string,
-  overrides?: { maxSubmissionsPerHour?: number; windowDurationSeconds?: number }
-): Promise<RateLimitResult> {
-  return sharedCheckRateLimit(kv, ipAddress, makeConfig(overrides))
-}

@@ -37,7 +37,7 @@ export const MAIL_PUSH_PROTOCOL = 'hadoku-mailpush.v1'
 export const MAIL_PUSH_ORIGIN = 'https://hadoku.me'
 export const MAIL_PUSH_FRAME = JSON.stringify({ type: 'mail' })
 
-export const TICKET_TTL_MS = 30_000
+const TICKET_TTL_MS = 30_000
 export const MAX_TICKETS = 16
 export const MAX_SOCKETS = 8
 export const SOCKET_MAX_AGE_MS = 10 * 60_000
