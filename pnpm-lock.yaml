@@ -55,11 +55,11 @@ importers:
         specifier: ^0.2.73
         version: 0.2.73(@playwright/test@1.65.1)(vitest@4.1.12(vite@7.3.8))
       '@wolffm/task-ui-components':
-        specifier: 4.23.52
-        version: 4.23.52(@wolffm/themes@5.14.22(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 4.23.53
+        version: 4.23.53(@wolffm/themes@5.14.23(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@wolffm/themes':
-        specifier: 5.14.22
-        version: 5.14.22(react@19.3.1)
+        specifier: 5.14.23
+        version: 5.14.23(react@19.3.1)
       eslint:
         specifier: ^9.39.5
         version: 9.39.5
@@ -1068,15 +1068,15 @@ packages:
     resolution: {integrity: sha512-eylnlmYoUNcHNDprnZ1K1fIhcoRuFgNxzNS9xaDK3DRVbq00O7CIIUgLMDeF2Dggvra3Wxrzq3f85+w8HIRYzA==, tarball: https://npm.pkg.github.com/download/@wolffm/shared-vendor/0.1.7/c4b38737e753febe65e2f84bd1801c6cab10bf2b}
     engines: {node: '>=20'}
 
-  '@wolffm/task-ui-components@4.23.52':
-    resolution: {integrity: sha512-h2kSPDrS9WC57o3uoVVLvKGcSrB8KoNk1U4W+KGOVTkzu5YTnCHt06HbNzYO+hbIG9ZZgEFYCsWJcvAk9k9YTQ==, tarball: https://npm.pkg.github.com/download/@wolffm/task-ui-components/4.23.52/5b92312e64963b789ac24f6f533b33c472d9c024}
+  '@wolffm/task-ui-components@4.23.53':
+    resolution: {integrity: sha512-YQI7P6tlz94mRSKpbULs+cK6rZXUBBaB6wv9aZAziA92JM4zLOYTR6nXqptoF3DThnn0MUei39lW02qsSj5nPQ==, tarball: https://npm.pkg.github.com/download/@wolffm/task-ui-components/4.23.53/f121eb7f9793c4f61e3c510da6762877024929b6}
     peerDependencies:
       '@wolffm/themes': '*'
       react: ^18.0.0 || ^19.0.0
       react-dom: ^18.0.0 || ^19.0.0
 
-  '@wolffm/themes@5.14.22':
-    resolution: {integrity: sha512-sVGed5xwSeQLl1sTof1GhPzXYaIpM/62dc+4kccnXeEPYUpOm4WbX5OzX5zOggEUoVursA6Mk/HJAd9jx3g7vw==, tarball: https://npm.pkg.github.com/download/@wolffm/themes/5.14.22/9a72dd9ff97e2b8621c6e9b2296eba089094dd75}
+  '@wolffm/themes@5.14.23':
+    resolution: {integrity: sha512-sufpUHv8BpqyiH6eQ3gTBKDhZQtKxijU1gc5edY9czfVryH6EvDkpxCzj9yQ1sjfOxv1mJOXvnLijREFDvuV2w==, tarball: https://npm.pkg.github.com/download/@wolffm/themes/5.14.23/b385dca4479701aeb49a9332983d05dc0317d909}
     hasBin: true
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
@@ -3612,13 +3612,13 @@ snapshots:
     dependencies:
       esbuild: 0.28.2
 
-  '@wolffm/task-ui-components@4.23.52(@wolffm/themes@5.14.22(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@wolffm/task-ui-components@4.23.53(@wolffm/themes@5.14.23(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@wolffm/themes': 5.14.22(react@19.3.1)
+      '@wolffm/themes': 5.14.23(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@wolffm/themes@5.14.22(react@19.3.1)':
+  '@wolffm/themes@5.14.23(react@19.3.1)':
     dependencies:
       '@wolffm/prefs-client': 1.2.4(react@19.3.1)(zod@4.6.7)
       react: 19.3.1
