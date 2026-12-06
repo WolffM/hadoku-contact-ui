@@ -71,7 +71,7 @@ export async function generateMeetingLink(
  */
 const SPACE_GRACE_MS = 8 * 24 * 60 * 60 * 1000
 
-export function spaceTtlForMeeting(endTimeIso: string, now = Date.now()): number {
+function spaceTtlForMeeting(endTimeIso: string, now = Date.now()): number {
   const end = Date.parse(endTimeIso)
   if (!Number.isFinite(end)) return SPACE_GRACE_MS
   return Math.max(SPACE_GRACE_MS, end - now + SPACE_GRACE_MS)

@@ -34,9 +34,6 @@
 
 import type { ContactEnv } from '../types'
 
-/** ArchiveBot's own bound; a request older than this is refused there. */
-const TIMESTAMP_WINDOW_NOTE = '10 minutes — see lib/meetingSpace.js'
-
 /** Local PM2 service behind a tunnel: slow is likelier than wrong. */
 const DEFAULT_TIMEOUT_MS = 15_000
 
@@ -236,8 +233,6 @@ export async function revokeMeetingSpace(
 export function isSpaceId(meetingId: string | null | undefined): boolean {
   return typeof meetingId === 'string' && /^[0-9a-z]{12,}$/.test(meetingId)
 }
-
-export { TIMESTAMP_WINDOW_NOTE }
 
 /**
  * A link the OPERATOR can click, which is not the guest's invite.

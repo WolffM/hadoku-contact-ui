@@ -16,7 +16,7 @@
  *   - at most MAX_IMAGE_BYTES, counted as it streams
  */
 
-export const MAX_IMAGE_BYTES = 5 * 1024 * 1024
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024
 const MAX_REDIRECTS = 3
 
 /** Why a proxied image was refused. `status` is what the route answers. */

@@ -74,7 +74,7 @@ export async function retractMeetingArtifacts(
  * meeting_id, which `isSpaceId` rejects), and a booking whose provisioning
  * failed. None of them are errors, and none is sent to the revoke route.
  */
-export async function revokeSpaceForAppointment(id: string, env: ContactEnv): Promise<void> {
+async function revokeSpaceForAppointment(id: string, env: ContactEnv): Promise<void> {
   const appointment = await getAppointmentById(env.DB, id)
   if (!appointment || appointment.platform !== 'discord') return
   if (!isSpaceId(appointment.meeting_id)) return

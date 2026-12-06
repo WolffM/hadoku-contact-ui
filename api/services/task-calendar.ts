@@ -79,7 +79,7 @@ function toIso(epochMs: number): string {
   return new Date(epochMs).toISOString()
 }
 
-export const APPOINTMENT_SOURCE = 'contact'
+const APPOINTMENT_SOURCE = 'contact'
 
 /**
  * The mirrored task's id: DETERMINISTIC, derived from the source record, so an
@@ -89,7 +89,7 @@ export const APPOINTMENT_SOURCE = 'contact'
  * Every create and every delete goes through this; nothing else should build the
  * id by hand.
  */
-export function calendarTaskId(source: string, recordId: string): string {
+function calendarTaskId(source: string, recordId: string): string {
   return `${source}-${recordId}`
 }
 
@@ -218,10 +218,7 @@ interface BoardSummary {
   name?: unknown
 }
 
-export async function resolveCalendarBoard(
-  env: TaskCalendarEnv,
-  key: string
-): Promise<string | null> {
+async function resolveCalendarBoard(env: TaskCalendarEnv, key: string): Promise<string | null> {
   if (env.TASK_CALENDAR_BOARD) return env.TASK_CALENDAR_BOARD
   if (cachedBoardRef) return cachedBoardRef
 
@@ -272,7 +269,7 @@ export function __resetCalendarBoardCache(): void {
  * Best-effort: callers typically hand the returned promise to
  * `executionCtx.waitUntil`.
  */
-export async function postTaskToCalendar(
+async function postTaskToCalendar(
   body: Record<string, unknown>,
   env: TaskCalendarEnv
 ): Promise<CalendarPushResult> {
@@ -344,7 +341,7 @@ function domainErrorCode(body: string): string | null {
  *
  * Note the board ref goes in the query string here, unlike the create body.
  */
-export async function deleteTaskFromCalendar(
+async function deleteTaskFromCalendar(
   taskId: string,
   env: TaskCalendarEnv
 ): Promise<CalendarPushResult> {
