@@ -12,7 +12,6 @@ export {
   MAX_FILTER_MAILBOXES,
   createSubmission,
   adoptSubmissionForResendId,
-  getAllSubmissions,
   listSubmissions,
   getMailboxCounts,
   getSubmissionById,
@@ -94,7 +93,7 @@ export {
   getTemplateVersionHistory
 } from './templates'
 
-export { type DatabaseSize, getDatabaseSize, isDatabaseNearCapacity } from './database'
+export { type DatabaseSize, getDatabaseSize } from './database'
 
 export {
   type MailfeedMessage,

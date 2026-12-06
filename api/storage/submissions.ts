@@ -313,15 +313,6 @@ export async function listSubmissions(
   return result.results ?? []
 }
 
-export async function getAllSubmissions(
-  db: D1Database,
-  limit: number = PAGINATION_DEFAULTS.LIMIT,
-  offset: number = PAGINATION_DEFAULTS.OFFSET,
-  includeDeleted = false
-): Promise<StoredSubmission[]> {
-  return listSubmissions(db, limit, offset, { deleted: includeDeleted ? 'include' : 'live' })
-}
-
 /** One mailbox and how much mail is in its folder. */
 export interface MailboxCount {
   recipient: string

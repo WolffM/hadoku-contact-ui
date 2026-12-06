@@ -73,8 +73,3 @@ export async function getDatabaseSize(db: D1Database): Promise<DatabaseSize> {
     }
   }
 }
-
-export async function isDatabaseNearCapacity(db: D1Database): Promise<boolean> {
-  const size = await getDatabaseSize(db)
-  return size.warning
-}
