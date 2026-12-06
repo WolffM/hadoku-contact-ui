@@ -128,30 +128,6 @@ function getPlatformInstructions(
   }
 }
 
-export function formatAppointmentReminder(data: AppointmentEmailData): {
-  subject: string
-  text: string
-} {
-  const subject = `Reminder: Appointment Tomorrow - ${data.appointmentDate} at ${data.startTime}`
-
-  const text = `Hi ${data.recipientName},
-
-A reminder about your meeting tomorrow.
-
-  ${data.appointmentDate}
-  ${data.startTime} - ${data.endTime} ${data.timezone} (${data.duration} min)
-  ${platformLabel(data.platform)}
-${data.meetingLink ? `\nJoin here:\n${data.meetingLink}\n` : ''}
-${getPlatformInstructions(data.platform, data.meetingLink, data.isPrivateSpace)}
-
-Need to reschedule? Just reply to this email.
-
-- Matthaeus Wolff
-hadoku.me`
-
-  return { subject, text }
-}
-
 export function prepareAppointmentTemplateData(
   data: AppointmentEmailData
 ): Record<string, unknown> {

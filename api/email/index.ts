@@ -6,7 +6,7 @@ import type { EmailProvider } from './provider'
 import { MailChannelsProvider } from './mailchannels'
 import { ResendProvider } from './resend'
 
-export type { EmailProvider, EmailParams, EmailResponse } from './provider'
+export type { EmailProvider, EmailResponse } from './provider'
 
 export function createEmailProvider(providerName = 'resend', apiKey?: string): EmailProvider {
   switch (providerName.toLowerCase()) {
