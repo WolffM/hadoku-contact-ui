@@ -9,6 +9,10 @@ export default defineConfig({
     include: ['api/test/unit/**/*.test.ts', 'api/test/e2e/**/*.test.ts'],
     setupFiles: ['api/test/setup.ts'],
     globals: true,
+    // The fleet's CI budget (hadoku_site#774): a claw stalled under load runs a
+    // 150 ms test past 5 s, so CI waits 30 s; locally the defaults still catch a hang.
+    testTimeout: process.env.CI ? 30_000 : 5_000,
+    hookTimeout: process.env.CI ? 30_000 : 10_000,
     // One file at a time: api/test/setup.ts rebuilds storage before every
     // test, so two files running at once would wipe each other's rows.
     fileParallelism: false

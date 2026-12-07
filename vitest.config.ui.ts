@@ -12,6 +12,10 @@ export default defineConfig({
     outputFile: { json: 'reports/vitest-ui.json' },
     include: ['src/test/**/*.test.ts'],
     globals: true,
+    // The fleet's CI budget (hadoku_site#774): a claw stalled under load runs a
+    // 150 ms test past 5 s, so CI waits 30 s; locally the defaults still catch a hang.
+    testTimeout: process.env.CI ? 30_000 : 5_000,
+    hookTimeout: process.env.CI ? 30_000 : 10_000,
     environment: 'node'
   }
 })
