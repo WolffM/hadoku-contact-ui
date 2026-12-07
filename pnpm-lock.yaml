@@ -52,14 +52,14 @@ importers:
         specifier: ^1.0.18
         version: 1.0.18
       '@wolffm/e2e-harness':
-        specifier: ^0.2.76
-        version: 0.2.76(@playwright/test@1.65.1)(vitest@4.1.12(vite@7.3.8))
+        specifier: ^0.2.77
+        version: 0.2.77(@playwright/test@1.65.1)(vitest@4.1.12(vite@7.3.8))
       '@wolffm/task-ui-components':
-        specifier: 4.23.54
-        version: 4.23.54(@wolffm/themes@5.14.24(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 4.23.55
+        version: 4.23.55(@wolffm/themes@5.14.25(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@wolffm/themes':
-        specifier: 5.14.24
-        version: 5.14.24(react@19.3.1)
+        specifier: 5.14.25
+        version: 5.14.25(react@19.3.1)
       eslint:
         specifier: ^9.39.5
         version: 9.39.5
@@ -1046,8 +1046,8 @@ packages:
     resolution: {integrity: sha512-ZnW1nQ9AkF7SiFWXM0Up+BnR7IuYnMZiTvJmiw8eZZ67h3UcUx2Ks4Zf8QxRpiAp6IMP85wTTLLK0HnGK0cMwQ==, tarball: https://npm.pkg.github.com/download/@wolffm/catalogue/1.0.18/a5d75f88b8a3a2e01c2be28c4788fe17d738113d}
     engines: {node: '>=18'}
 
-  '@wolffm/e2e-harness@0.2.76':
-    resolution: {integrity: sha512-fIsMKBm8OVIY2KUIKV9r6MsAuvpR/U8hurq10liV9djjOejClQkygN49RUJL8FcQAtLKyjJNFVSpjSDEahVFaw==, tarball: https://npm.pkg.github.com/download/@wolffm/e2e-harness/0.2.76/035bfde9a0b766a2f01491e2d74c5be942c31328}
+  '@wolffm/e2e-harness@0.2.77':
+    resolution: {integrity: sha512-5chB/KmgL7uZjKnP1SVH/RKgGurPFqSmtXFYylep5nR/g3H18Op+IgkFHs4muicD51D/WezQNNVfQKZcyVgMWQ==, tarball: https://npm.pkg.github.com/download/@wolffm/e2e-harness/0.2.77/0b8885bcdd63c8b7748aea6e67a81dcfb8a6dd4c}
     engines: {node: '>=18'}
     peerDependencies:
       '@playwright/test': '>=1.50.0'
@@ -1068,15 +1068,15 @@ packages:
     resolution: {integrity: sha512-eylnlmYoUNcHNDprnZ1K1fIhcoRuFgNxzNS9xaDK3DRVbq00O7CIIUgLMDeF2Dggvra3Wxrzq3f85+w8HIRYzA==, tarball: https://npm.pkg.github.com/download/@wolffm/shared-vendor/0.1.7/c4b38737e753febe65e2f84bd1801c6cab10bf2b}
     engines: {node: '>=20'}
 
-  '@wolffm/task-ui-components@4.23.54':
-    resolution: {integrity: sha512-33DMzc4HJaEbcuArmhha4CuqpzmQZyepMXK2/ru7gy6Y8nuQjl45IFWu/UxIblthwgQk9cB390RKcLmKhP6syw==, tarball: https://npm.pkg.github.com/download/@wolffm/task-ui-components/4.23.54/d2be120c8444d30152ba1b8bfb8a9d189d5f3d98}
+  '@wolffm/task-ui-components@4.23.55':
+    resolution: {integrity: sha512-toyTB5nf9nxtWQgkle452toJSelZCqnBv7P0Lx8a6Cbz7rrZzkNuSn/2nJXfgTTS4nOm+z4mMF027I1E73Ae6A==, tarball: https://npm.pkg.github.com/download/@wolffm/task-ui-components/4.23.55/5caf8342b0569c59e16d1b06454910a8fa07855a}
     peerDependencies:
       '@wolffm/themes': '*'
       react: ^18.0.0 || ^19.0.0
       react-dom: ^18.0.0 || ^19.0.0
 
-  '@wolffm/themes@5.14.24':
-    resolution: {integrity: sha512-MweyfXEFdrCkRNjEnetDVqdGWKNXOK+9Ur7L9wD62XNHT/S00YddumPerNBeeudqST9VqznGEhSxUbFq1t2Fbw==, tarball: https://npm.pkg.github.com/download/@wolffm/themes/5.14.24/f52db67f17d647368726152501a817aafeb7f019}
+  '@wolffm/themes@5.14.25':
+    resolution: {integrity: sha512-5f7sGqx4tuTUNDOZHFRkLExxKZSRNSuSi/r93HUzUJg5OO4vWZBjYCbNKgtsC2wQoFSt0EWm80X/novx1vkjKw==, tarball: https://npm.pkg.github.com/download/@wolffm/themes/5.14.25/9fa37e3615c5b024b5507539fbe4aa88e15a0af2}
     hasBin: true
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
@@ -3595,7 +3595,7 @@ snapshots:
 
   '@wolffm/catalogue@1.0.18': {}
 
-  '@wolffm/e2e-harness@0.2.76(@playwright/test@1.65.1)(vitest@4.1.12(vite@7.3.8))':
+  '@wolffm/e2e-harness@0.2.77(@playwright/test@1.65.1)(vitest@4.1.12(vite@7.3.8))':
     dependencies:
       '@playwright/test': 1.65.1
       '@wolffm/shared-vendor': 0.1.7
@@ -3612,13 +3612,13 @@ snapshots:
     dependencies:
       esbuild: 0.28.2
 
-  '@wolffm/task-ui-components@4.23.54(@wolffm/themes@5.14.24(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@wolffm/task-ui-components@4.23.55(@wolffm/themes@5.14.25(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@wolffm/themes': 5.14.24(react@19.3.1)
+      '@wolffm/themes': 5.14.25(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@wolffm/themes@5.14.24(react@19.3.1)':
+  '@wolffm/themes@5.14.25(react@19.3.1)':
     dependencies:
       '@wolffm/prefs-client': 1.2.6(react@19.3.1)(zod@4.6.7)
       react: 19.3.1
