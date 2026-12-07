@@ -52,8 +52,8 @@ importers:
         specifier: ^1.0.18
         version: 1.0.18
       '@wolffm/e2e-harness':
-        specifier: ^0.2.74
-        version: 0.2.74(@playwright/test@1.65.1)(vitest@4.1.12(vite@7.3.8))
+        specifier: ^0.2.76
+        version: 0.2.76(@playwright/test@1.65.1)(vitest@4.1.12(vite@7.3.8))
       '@wolffm/task-ui-components':
         specifier: 4.23.54
         version: 4.23.54(@wolffm/themes@5.14.24(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1046,8 +1046,8 @@ packages:
     resolution: {integrity: sha512-ZnW1nQ9AkF7SiFWXM0Up+BnR7IuYnMZiTvJmiw8eZZ67h3UcUx2Ks4Zf8QxRpiAp6IMP85wTTLLK0HnGK0cMwQ==, tarball: https://npm.pkg.github.com/download/@wolffm/catalogue/1.0.18/a5d75f88b8a3a2e01c2be28c4788fe17d738113d}
     engines: {node: '>=18'}
 
-  '@wolffm/e2e-harness@0.2.74':
-    resolution: {integrity: sha512-UTZxnXzPyqsnwhBNiEr9wH35JldQMpZUvgL6DsRnqDLNBZXOrHbKO/Pm6GjEC8mk3T6978FKEmnLCDNtIg45uw==, tarball: https://npm.pkg.github.com/download/@wolffm/e2e-harness/0.2.74/3312cec0689eb0c42f82d362ec27d2719486f3f1}
+  '@wolffm/e2e-harness@0.2.76':
+    resolution: {integrity: sha512-fIsMKBm8OVIY2KUIKV9r6MsAuvpR/U8hurq10liV9djjOejClQkygN49RUJL8FcQAtLKyjJNFVSpjSDEahVFaw==, tarball: https://npm.pkg.github.com/download/@wolffm/e2e-harness/0.2.76/035bfde9a0b766a2f01491e2d74c5be942c31328}
     engines: {node: '>=18'}
     peerDependencies:
       '@playwright/test': '>=1.50.0'
@@ -1057,8 +1057,8 @@ packages:
     resolution: {integrity: sha512-szs2TYvTmlNv+MZdrTy4pBrlEeeWcxNawPbVrsI67iceeUI3biRqotXQ4dES5TcKaNAjlzIKoxpO7joUem/JlQ==, tarball: https://npm.pkg.github.com/download/@wolffm/logger/1.4.8/b151437faa0c59430f91e0e106120253af14eac9}
     engines: {node: '>=18'}
 
-  '@wolffm/prefs-client@1.2.5':
-    resolution: {integrity: sha512-RrFOtSmPDZvgXVLT3bIi8qbRcyIMT60PPdJ3E3xrv3aZjdbRdNmpiNKBfyKJqwyO6gym2Bx1GWVyCnytGBO0tw==, tarball: https://npm.pkg.github.com/download/@wolffm/prefs-client/1.2.5/6dd405dd5c902e1cdf6b1f83638eb010242d781a}
+  '@wolffm/prefs-client@1.2.6':
+    resolution: {integrity: sha512-OY9NHi5/LleKB8xhjUZHOtAhwIAti0wwo4efVilEumiDSjCPY3iozvUvGcFR5NuN9nTbLWtdqjFNiAiIUc9e1g==, tarball: https://npm.pkg.github.com/download/@wolffm/prefs-client/1.2.6/183e505da98f5d288878d34267cba91298a23bfc}
     engines: {node: '>=18'}
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
@@ -3595,7 +3595,7 @@ snapshots:
 
   '@wolffm/catalogue@1.0.18': {}
 
-  '@wolffm/e2e-harness@0.2.74(@playwright/test@1.65.1)(vitest@4.1.12(vite@7.3.8))':
+  '@wolffm/e2e-harness@0.2.76(@playwright/test@1.65.1)(vitest@4.1.12(vite@7.3.8))':
     dependencies:
       '@playwright/test': 1.65.1
       '@wolffm/shared-vendor': 0.1.7
@@ -3603,7 +3603,7 @@ snapshots:
 
   '@wolffm/logger@1.4.8': {}
 
-  '@wolffm/prefs-client@1.2.5(react@19.3.1)(zod@4.6.7)':
+  '@wolffm/prefs-client@1.2.6(react@19.3.1)(zod@4.6.7)':
     dependencies:
       react: 19.3.1
       zod: 4.6.7
@@ -3620,7 +3620,7 @@ snapshots:
 
   '@wolffm/themes@5.14.24(react@19.3.1)':
     dependencies:
-      '@wolffm/prefs-client': 1.2.5(react@19.3.1)(zod@4.6.7)
+      '@wolffm/prefs-client': 1.2.6(react@19.3.1)(zod@4.6.7)
       react: 19.3.1
       zod: 4.6.7
 
