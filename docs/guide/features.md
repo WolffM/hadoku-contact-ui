@@ -84,9 +84,8 @@ doing it. Restoring the message afterward brings the mail back, but leaves
 the meeting cancelled — an expired invite and a torn-down Discord space
 cannot be un-revoked.
 
-The list can be read one mailbox at a time, or with chosen mailboxes left
-out, so an address that collects automated notifications does not push
-everything else off the first page.
+The list can be read one bucket at a time, or with chosen buckets left out,
+so automated notifications do not push everything else off the first page.
 
 Mail is kept forever: nothing leaves the inbox for being old. Search runs
 here, over every message ever kept, so a sender who wrote a year ago is
@@ -114,6 +113,32 @@ the trash (a week after deleting) and spam (90 days after blocking) are ever
 destroyed. An
 attachment lives only as long as Resend keeps the email it came on; after
 that the inbox still shows the message but says the file is gone.
+
+## Mail buckets
+
+**What it does.** Every message that arrives is filed in one bucket: People,
+To do, Codes, Security, Receipts, Jobs, Updates, Promotions, Automated or
+Other. A sign-in code, a receipt and a newsletter from the same company land
+in three different places, because the bucket is decided by what the message
+is and not only by who sent it.
+
+Rules decide the bucket. A rule names a sender (one address, or everyone at a
+domain), a phrase the subject contains, or both. A rule for one address
+always wins. After that the subject phrases are tried, and a domain rule
+catches whatever is left. The app ships with general phrases (verification
+codes, receipts, sign-in alerts, job applications) and the operator adds the
+rules about their own correspondents. Email no rule recognises goes to Other,
+and a message typed into the contact form goes to People.
+
+**How to use it.** Move a conversation to another bucket from the message
+itself, either just those messages or every message from that address from
+now on. The rules screen lists every rule and lets any of them be changed or
+removed. Changing a rule re-files the mail already stored, not only what
+arrives next.
+
+**What it does not do.** A message moved by hand stays where it was put, even
+when a rule that would move it changes. Spam is not a bucket: blocking a
+sender is still the only thing that sends mail there.
 
 ## Blocklist and spam
 

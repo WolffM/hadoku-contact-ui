@@ -437,12 +437,14 @@ the submission's columns with the appointment's.
 
 `GET /admin/submissions` pages newest-first over a slice the caller names:
 
-| Param             | Slice                                                      |
-| ----------------- | ---------------------------------------------------------- |
-| `mailbox`         | comma-separated addresses — only mail addressed to them    |
-| `exclude_mailbox` | comma-separated addresses — mail addressed to none of them |
-| `deleted=only`    | the trash; without it the trash is never in the answer     |
-| `q`               | search: every term in the row (`utils/search-terms.ts`)    |
+| Param              | Slice                                                      |
+| ------------------ | ---------------------------------------------------------- |
+| `mailbox`          | comma-separated addresses — only mail addressed to them    |
+| `exclude_mailbox`  | comma-separated addresses — mail addressed to none of them |
+| `category`         | comma-separated buckets — only what their folders show     |
+| `exclude_category` | comma-separated buckets — everything their folders do not  |
+| `deleted=only`     | the trash; without it the trash is never in the answer     |
+| `q`                | search: every term in the row (`utils/search-terms.ts`)    |
 
 No filter is the whole live mailbox. The filters exist because sorting rows
 into folders AFTER downloading them stops working when one mailbox outnumbers
@@ -457,6 +459,63 @@ mailbox out of its read can still draw its folder.
 The appointment lookup behind the list is chunked, so `limit` is no longer
 capped at D1's 100 bound parameters. Pinned by
 `api/test/e2e/submission-filters.test.ts`.
+
+## Mail buckets
+
+Every received message is filed in one bucket, `contact_submissions.category`:
+`people`, `todo`, `codes`, `security`, `receipts`, `jobs`, `updates`,
+`promotions`, `automated` or `other` (`MAIL_CATEGORIES`,
+`api/services/mail-classifier.ts`). Sent mail has none. Spam is not a bucket:
+a blocked message keeps its bucket and is shown in Spam, so it returns to the
+right folder if the sender is unblocked.
+
+**A rule names a sender, a subject phrase, or both** (`mail_rules`). The sender
+is one address or a whole domain (exact or subdomain); the phrase is matched
+anywhere in the subject, case ignored. The first rule that matches files the
+message, and the order is derived from the rule's shape, never stored:
+
+| Tier | Rule              | Why it sits there                                             |
+| ---- | ----------------- | ------------------------------------------------------------- |
+| 1    | address + subject | the most specific thing an operator can say                   |
+| 2    | domain + subject  |                                                               |
+| 3    | address           | "all mail from this address", and it means all                |
+| 4    | subject           | the general phrases: a code, a receipt, a sign-in alert       |
+| 5    | domain            | where the REST of a sender's mail goes, after the phrases ran |
+
+A subject phrase outranks a bare domain because one domain sends several kinds
+of mail. Two rules in one tier are ordered by `MAIL_CATEGORIES` (the bucket
+that asks more of the reader wins), then by the longer phrase. With no rule
+matching, a web-form submission is `people` and an email is `other`.
+
+**The starting rules are in migration 0016 and are all general**: phrases that
+mean the same thing whoever sends them, applicant-tracking domains, personal
+mail domains, `example.com`. Rules about one deployment's own correspondents
+are rows the operator adds. Nothing distinguishes the two afterwards: every
+rule can be edited or deleted.
+
+| Route                          | Does                                                        |
+| ------------------------------ | ----------------------------------------------------------- |
+| `GET /admin/mail-rules`        | the rules, in the order they are tried                      |
+| `POST /admin/mail-rules`       | add a rule, or change the bucket of the same sender+subject |
+| `DELETE /admin/mail-rules/:id` | remove a rule                                               |
+| `POST /admin/mail-category`    | file messages by hand; `always: true` adds an address rule  |
+
+**Every rule write re-files the whole mailbox before it answers**
+(`reclassifyMail`), so the list read that follows already shows the result.
+It reads every received row a page at a time and writes only the rows whose
+bucket changed. Daily maintenance runs the same pass, which is also what files
+a row stored without a bucket.
+
+**A message filed by hand is pinned** (`category_pinned`) and no rule change
+moves it. `POST /mail-category` with `always: true` does the opposite on
+purpose: it derives an address rule from the message, the way the Block button
+derives its pattern, and leaves the messages unpinned so that rule holds them
+and a later edit to it moves them too.
+
+A bucket's folder is `category IN (...)`, received and not quarantined;
+`exclude_category` is its exact complement, so the two reads together are the
+whole mailbox. Pinned by `api/test/e2e/mail-buckets.test.ts` and
+`api/test/unit/mail-classifier.test.ts`.
 
 ## Mail is kept forever, and search reaches all of it
 

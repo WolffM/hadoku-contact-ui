@@ -25,6 +25,7 @@ import {
   createSubmission,
   adoptSubmissionForResendId,
   recordInboundEmail,
+  categoryFor,
   type FilteredReason,
   type InboundSource
 } from '../storage'
@@ -150,6 +151,14 @@ export async function ingestInboundEmail(
     filteredReason = whitelisted || isPublicRecipient(recipient) ? null : 'not_whitelisted'
   }
 
+  // Filed on arrival, blocked or not: a block decides the FOLDER (Spam), and
+  // the bucket is what the mail returns to if the sender is unblocked.
+  const category = await categoryFor(db, {
+    email: senderEmail,
+    subject: input.subject,
+    webForm: false
+  })
+
   const submission = await createSubmission(db, {
     name: senderEmail.split('@')[0],
     email: senderEmail,
@@ -163,6 +172,7 @@ export async function ingestInboundEmail(
     // Starts the 90-day countdown at the moment of arrival for mail that was
     // already blocked when it landed.
     spammed_at: filteredReason === 'blocked' ? Date.now() : null,
+    category,
     // Backfilled mail arrives already-read: a sweep that pulls in 30 days of
     // history should not detonate the unread badge with mail the user has
     // already seen in the Resend dashboard. Blocked mail is likewise never

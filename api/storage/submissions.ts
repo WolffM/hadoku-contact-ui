@@ -3,6 +3,7 @@
  */
 
 import { RETENTION_CONFIG, PAGINATION_DEFAULTS } from '../constants'
+import type { MailCategory } from '../services/mail-classifier'
 
 export interface StoredSubmission {
   id: string
@@ -31,6 +32,13 @@ export interface StoredSubmission {
    * `filtered_reason = 'blocked'`; NULL for every other row.
    */
   spammed_at: number | null
+  /**
+   * The bucket this mail is filed in (services/mail-classifier.ts). NULL on an
+   * outbound row, and on a received row daily maintenance has yet to sort.
+   */
+  category: MailCategory | null
+  /** 1 when the operator filed this one message by hand; rule changes leave it. */
+  category_pinned: number
 }
 
 /**
@@ -68,6 +76,8 @@ export interface CreateSubmissionParams {
   spammed_at?: number | null
   /** Overrides the direction-derived default. Used to backfill old mail as read. */
   status?: 'unread' | 'read'
+  /** The bucket a received message is filed in. Absent on outbound mail. */
+  category?: MailCategory | null
 }
 
 export interface SubmissionStats {
@@ -98,8 +108,8 @@ export async function createSubmission(
   await db
     .prepare(
       `INSERT INTO contact_submissions
-			(id, name, email, message, status, created_at, ip_address, user_agent, referrer, recipient, direction, resend_email_id, filtered_reason, spammed_at)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+			(id, name, email, message, status, created_at, ip_address, user_agent, referrer, recipient, direction, resend_email_id, filtered_reason, spammed_at, category)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .bind(
       id,
@@ -115,7 +125,8 @@ export async function createSubmission(
       direction,
       params.resend_email_id ?? null,
       params.filtered_reason ?? null,
-      params.spammed_at ?? null
+      params.spammed_at ?? null,
+      params.category ?? null
     )
     .run()
 
@@ -134,7 +145,9 @@ export async function createSubmission(
     direction,
     resend_email_id: params.resend_email_id ?? null,
     filtered_reason: params.filtered_reason ?? null,
-    spammed_at: params.spammed_at ?? null
+    spammed_at: params.spammed_at ?? null,
+    category: params.category ?? null,
+    category_pinned: 0
   }
 
   return result
@@ -235,6 +248,17 @@ export interface SubmissionFilter {
    */
   excludeMailboxes?: readonly string[]
   /**
+   * Only what these buckets' folders show: received mail filed in one of them
+   * and not quarantined. Empty or absent: no restriction.
+   */
+  categories?: readonly MailCategory[]
+  /**
+   * Everything those buckets' folders do NOT show: the exact complement of
+   * `categories`, so the two reads together are the whole mailbox. Sent mail,
+   * quarantined mail and unsorted mail are therefore kept.
+   */
+  excludeCategories?: readonly MailCategory[]
+  /**
    * `live` (the default) is everything not in the trash, `only` is the trash
    * and nothing else, `include` is both.
    */
@@ -264,6 +288,16 @@ const SEARCH_HAYSTACK = `lower(name || char(10) || email || char(10) || coalesce
  */
 export const MAX_FILTER_MAILBOXES = 40
 
+/**
+ * A row a bucket folder shows: filed in one of `count` bound buckets, received,
+ * and not quarantined. Spam and Filtered are folders of their own, whatever
+ * bucket the mail would otherwise be in.
+ */
+function inBuckets(count: number): string {
+  const marks = Array.from({ length: count }, () => '?').join(', ')
+  return `category IN (${marks}) AND filtered_reason IS NULL AND (direction IS NULL OR direction != 'outbound')`
+}
+
 function submissionWhere(filter: SubmissionFilter): { sql: string; binds: string[] } {
   const clauses: string[] = []
   const binds: string[] = []
@@ -282,6 +316,18 @@ function submissionWhere(filter: SubmissionFilter): { sql: string; binds: string
   if (excluded.length > 0) {
     clauses.push(`(recipient IS NULL OR recipient NOT IN (${excluded.map(() => '?').join(', ')}))`)
     binds.push(...excluded)
+  }
+
+  const categories = filter.categories ?? []
+  if (categories.length > 0) {
+    clauses.push(`(${inBuckets(categories.length)})`)
+    binds.push(...categories)
+  }
+
+  const excludedCategories = filter.excludeCategories ?? []
+  if (excludedCategories.length > 0) {
+    clauses.push(`NOT coalesce(${inBuckets(excludedCategories.length)}, 0)`)
+    binds.push(...excludedCategories)
   }
 
   for (const term of filter.terms ?? []) {

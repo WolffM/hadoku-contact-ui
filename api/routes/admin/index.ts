@@ -16,6 +16,7 @@ import { createImageProxyRoutes } from './image-proxy'
 import { createExportRoutes } from './export'
 import { createEmailRoutes } from './email'
 import { createBlocklistRoutes } from './blocklist'
+import { createMailRuleRoutes } from './mail-rules'
 import { createAppointmentAdminRoutes, createAppointmentStatusRoutes } from './appointments'
 import { createTemplateRoutes } from './templates'
 import type { AppContext } from '../../types'
@@ -72,6 +73,7 @@ export function createAdminRoutes() {
   adminApp.route('/', createExportRoutes())
   adminApp.route('/', createEmailRoutes())
   adminApp.route('/', createBlocklistRoutes())
+  adminApp.route('/', createMailRuleRoutes())
   adminApp.route('/', createAppointmentAdminRoutes())
   adminApp.route('/', createTemplateRoutes())
   // Also reachable here, at admin tier: the command-station UI calls

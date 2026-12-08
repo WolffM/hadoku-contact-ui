@@ -12,6 +12,7 @@ import {
 } from '../validation'
 import {
   createSubmission,
+  categoryFor,
   isEmailWhitelisted,
   findBlockRule,
   addToWhitelist,
@@ -226,6 +227,9 @@ export function createSubmitRoutes(rateLimitOverrides?: {
         referrer,
         filtered_reason: blockRule ? 'blocked' : null,
         spammed_at: blockRule ? Date.now() : null,
+        // A form submission has no subject yet (a booking is given one below),
+        // so only a sender rule can file it; with none it is `people`.
+        category: await categoryFor(db, { email: sanitized.email, subject: '', webForm: true }),
         // 'unread' is what createSubmission would derive for an inbound row
         // anyway; stating it keeps the blocked branch from having to pass
         // `undefined` to express "use the default".

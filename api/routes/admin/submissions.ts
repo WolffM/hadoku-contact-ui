@@ -25,6 +25,7 @@ import {
 import { cancelAppointmentForSubmission } from '../../services/appointment-cleanup'
 import { resetRateLimit } from '../../rate-limit'
 import { MAX_SEARCH_TERMS, parseSearchTerms } from '../../utils/search-terms'
+import { isMailCategory, MAIL_CATEGORIES, type MailCategory } from '../../services/mail-classifier'
 import { adminOk } from './index'
 import type { AppContext } from '../../types'
 
@@ -63,6 +64,13 @@ function parseMailboxList(raw: string | undefined): string[] {
   return [...new Set(raw.split(',').map(part => part.trim().toLowerCase()))].filter(Boolean)
 }
 
+/** `codes, jobs` → the buckets named, or null when any name is not a bucket. */
+function parseCategoryList(raw: string | undefined): MailCategory[] | null {
+  if (!raw) return []
+  const names = [...new Set(raw.split(',').map(part => part.trim().toLowerCase()))].filter(Boolean)
+  return names.every(isMailCategory) ? names : null
+}
+
 export function createSubmissionRoutes() {
   const app = new Hono<AppContext>()
 
@@ -72,6 +80,10 @@ export function createSubmissionRoutes() {
    *   limit, offset      the page
    *   mailbox            comma-separated addresses: only mail addressed to them
    *   exclude_mailbox    comma-separated addresses: mail addressed to none of them
+   *   category           comma-separated buckets: only what their folders show
+   *                      (received, filed there, not quarantined)
+   *   exclude_category   comma-separated buckets: everything their folders do
+   *                      not show, so sent and quarantined mail is kept
    *   deleted=only       the trash instead of the live mailbox
    *   q                  search: every term must appear in the message, its
    *                      subject, or either address (utils/search-terms.ts)
@@ -93,6 +105,12 @@ export function createSubmissionRoutes() {
         return badRequest(c, `At most ${MAX_FILTER_MAILBOXES} mailboxes may be named in a filter`)
       }
 
+      const categories = parseCategoryList(c.req.query('category'))
+      const excludeCategories = parseCategoryList(c.req.query('exclude_category'))
+      if (!categories || !excludeCategories) {
+        return badRequest(c, `category must be one of: ${MAIL_CATEGORIES.join(', ')}`)
+      }
+
       const deleted = c.req.query('deleted')
       if (deleted !== undefined && deleted !== 'only') {
         return badRequest(c, 'deleted must be: only')
@@ -106,6 +124,8 @@ export function createSubmissionRoutes() {
       const filter: SubmissionFilter = {
         mailboxes,
         excludeMailboxes,
+        categories,
+        excludeCategories,
         deleted: deleted === 'only' ? 'only' : 'live',
         terms
       }

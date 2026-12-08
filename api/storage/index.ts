@@ -25,6 +25,16 @@ export {
   getSubmissionStats
 } from './submissions'
 
+export {
+  type ReclassifyResult,
+  getMailRules,
+  upsertMailRule,
+  deleteMailRule,
+  categoryFor,
+  reclassifyMail,
+  setMailCategory
+} from './mail-rules'
+
 export { type ExportPage, type ExportQuery, BadExportCursor, exportSubmissions } from './export'
 
 export {

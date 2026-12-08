@@ -20,7 +20,8 @@ import {
   getDatabaseSize,
   purgeOldDeletedSubmissions,
   purgeOldSpamSubmissions,
-  releaseQuarantinedSubmissions
+  releaseQuarantinedSubmissions,
+  reclassifyMail
 } from './storage'
 import { syncInboundEmails } from './services/resend-sync'
 import { checkCalendarCredential } from './services/google-meet'
@@ -82,6 +83,15 @@ async function handleScheduled(env: ContactEnv, t: Telemetry): Promise<void> {
         `Released ${releasedCount} quarantined submission(s) — INBOUND_WHITELIST_MODE=accept-all`
       )
     }
+  }
+
+  // Policy convergence again: every received message is filed where the
+  // current rules put it. A rule write already re-sorts the mailbox, so this
+  // normally changes nothing; it is what sorts a row stored without a bucket
+  // (mail that arrived before the buckets existed).
+  const sorted = await reclassifyMail(env.DB)
+  if (sorted.changed > 0) {
+    console.log(`Re-filed ${sorted.changed} of ${sorted.scanned} received message(s)`)
   }
 
   // An unreadable size is NOT zero. Reporting it as `0.0% (0.00 MB)` is what
