@@ -586,7 +586,7 @@ overlap behind its last cursor misses nothing. Pinned by
 pnpm build          # build both UI and API
 pnpm build:ui       # Vite library build
 pnpm build:api      # tsup build
-pnpm test:api       # vitest with Cloudflare Workers pool (uses wrangler.test.toml)
+pnpm test:api       # vitest with Cloudflare Workers pool (bindings in vitest.config.api.ts)
 pnpm dev            # Vite dev server
 pnpm lint:fix       # ESLint auto-fix
 pnpm format         # Prettier
@@ -612,7 +612,7 @@ The version is CI's, never a commit's — nobody edits it and no hook bumps it. 
 ## Does NOT
 
 - Run as a standalone Cloudflare Worker (see `../hadoku_site/` for the host Worker)
-- Have its own `wrangler.toml` for deployment (`wrangler.test.toml` is test-only)
+- Have a `wrangler.toml` or a `wrangler` dependency: the host Worker deploys, and the test bindings are inline in `vitest.config.api.ts`
 - Include frontend/UI tests (only API tests exist in `api/test/`)
 - Use `package-lock.json` (pnpm only)
 

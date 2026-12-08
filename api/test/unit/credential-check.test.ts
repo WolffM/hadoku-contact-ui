@@ -5,7 +5,7 @@
  * only after the retention steps have run) is in
  * e2e/credential-canary.test.ts. What lives here is the configuration
  * branching, which the e2e tests cannot reach: SELF.fetch runs the worker
- * against wrangler.test.toml's bindings, so unsetting a binding on `env` does
+ * against vitest.config.api.ts's bindings, so unsetting a binding on `env` does
  * not change what the worker sees.
  */
 import { fetchMock } from '../fetch-mock'

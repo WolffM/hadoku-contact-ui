@@ -103,6 +103,6 @@ describe('daily maintenance — Google credential canary', () => {
 
   // The unconfigured-deployment case is pinned in
   // api/test/unit/credential-check.test.ts — SELF.fetch runs the worker against
-  // the bindings in wrangler.test.toml, so unsetting them on `env` here does
+  // the bindings in vitest.config.api.ts, so unsetting them on `env` here does
   // not reach it.
 })

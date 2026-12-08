@@ -83,7 +83,7 @@ describe('Meeting Platform Integration', () => {
     })
     // DISCORD_INVITE_URL taking precedence is pinned in
     // api/test/unit/meeting-links.test.ts — SELF.fetch runs the worker with the
-    // bindings from wrangler.test.toml, so mutating `env` here does not reach it.
+    // bindings from vitest.config.api.ts, so mutating `env` here does not reach it.
   })
 
   describe('Jitsi (URL construction)', () => {

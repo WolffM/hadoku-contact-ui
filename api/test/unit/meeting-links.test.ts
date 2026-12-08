@@ -5,7 +5,7 @@
  * google-meet.test.ts; the end-to-end path through /submit is covered in
  * e2e/meeting-platforms.test.ts. What lives here is the behaviour that depends
  * on the ENV, which the e2e tests cannot reach — SELF.fetch runs the worker
- * against the bindings in wrangler.test.toml, not against a mutated `env`.
+ * against the bindings in vitest.config.api.ts, not against a mutated `env`.
  */
 import { describe, it, expect } from 'vitest'
 import { generateMeetingLink, meetingTitle, MEETING_TITLE_MAX } from '../../services/meeting-links'
