@@ -517,14 +517,30 @@ A bucket's folder is `category IN (...)`, received and not quarantined;
 whole mailbox. Pinned by `api/test/e2e/mail-buckets.test.ts` and
 `api/test/unit/mail-classifier.test.ts`.
 
-## Mail is kept forever, and search reaches all of it
+## Mail is kept until it is thrown out, and search reaches all of it
 
-No sweep ages mail out of `contact_submissions`. Only the trash (7 days after
-the delete) and spam (90 days after the block) are ever destroyed, and both
-are the operator throwing a message out. Until 2026-12-01 daily maintenance
-moved every message older than 30 days into `contact_submissions_archive`,
-which nothing on the mail screen reads, so a month-old message left the screen
-and its search. Migration 0014 put the archive back and 0015 dropped the table.
+Three clocks remove mail, and nothing else does:
+
+| Clock  | Runs from             | Days                      | Does                  |
+| ------ | --------------------- | ------------------------- | --------------------- |
+| Trash  | the delete            | `TRASH_RETENTION_DAYS`    | destroys the row      |
+| Spam   | the block             | `SPAM_RETENTION_DAYS`     | destroys the row      |
+| Bucket | the message's arrival | `BUCKET_TRASH_AFTER_DAYS` | moves it to the trash |
+
+Only Codes has a bucket clock (7 days): a sign-in code is dead within the
+hour. `trashExpiredMail` runs in daily maintenance after the re-file, so it
+reads the bucket the current rules give, and it only ever feeds the trash, so
+an expired message can be read and restored for another week. A message the
+operator restores is stamped `restored_at` and the clock never takes it again;
+quarantined and blocked mail is skipped. Moving old mail INTO a bucket with a
+clock (by hand or by a rule) trashes it on the next run. Pinned by
+`api/test/unit/bucket-expiry.test.ts`.
+
+No other sweep ages mail out of `contact_submissions`. Until 2026-12-01 daily
+maintenance moved every message older than 30 days into
+`contact_submissions_archive`, which nothing on the mail screen reads, so a
+month-old message left the screen and its search. Migration 0014 put the
+archive back and 0015 dropped the table.
 
 `q` matches each term with `instr` over the lower-cased name, address,
 recipient and stored message (subject included), so `%` and `_` are plain

@@ -48,6 +48,8 @@ import migration0014 from '../migrations/0014_unarchive_mail.sql'
 import migration0015 from '../migrations/0015_drop_archive.sql'
 // @ts-expect-error — .sql imports handled by vite plugin
 import migration0016 from '../migrations/0016_mail_categories.sql'
+// @ts-expect-error — .sql imports handled by vite plugin
+import migration0017 from '../migrations/0017_bucket_expiry.sql'
 
 const migrations = [
   migration0001,
@@ -65,7 +67,8 @@ const migrations = [
   migration0013,
   migration0014,
   migration0015,
-  migration0016
+  migration0016,
+  migration0017
 ]
 const migrationStatements = migrations.flatMap(splitStatements)
 

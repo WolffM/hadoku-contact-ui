@@ -87,9 +87,10 @@ cannot be un-revoked.
 The list can be read one bucket at a time, or with chosen buckets left out,
 so automated notifications do not push everything else off the first page.
 
-Mail is kept forever: nothing leaves the inbox for being old. Search runs
-here, over every message ever kept, so a sender who wrote a year ago is
-found as easily as one who wrote today. Every word must match somewhere in
+Mail is kept: nothing leaves the inbox for being old, except sign-in codes,
+which go to the trash after a week. Search runs here, over every message
+kept, so a sender who wrote a year ago is found as easily as one who wrote
+today. Every word must match somewhere in
 the sender, the address, the subject or the body, and a phrase in quotes
 matches whole.
 
@@ -135,6 +136,10 @@ itself, either just those messages or every message from that address from
 now on. The rules screen lists every rule and lets any of them be changed or
 removed. Changing a rule re-files the mail already stored, not only what
 arrives next.
+
+Codes is the one bucket with a clock. A sign-in code or a reset link is
+moved to the trash seven days after it arrived, and the trash keeps it for
+another seven. Restoring one from the trash keeps it for good.
 
 **What it does not do.** A message moved by hand stays where it was put, even
 when a rule that would move it changes. Spam is not a bucket: blocking a

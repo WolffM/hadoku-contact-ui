@@ -2,7 +2,7 @@
  * Contact submission storage operations
  */
 
-import { RETENTION_CONFIG, PAGINATION_DEFAULTS } from '../constants'
+import { BUCKET_TRASH_AFTER_DAYS, RETENTION_CONFIG, PAGINATION_DEFAULTS } from '../constants'
 import type { MailCategory } from '../services/mail-classifier'
 
 export interface StoredSubmission {
@@ -39,6 +39,11 @@ export interface StoredSubmission {
   category: MailCategory | null
   /** 1 when the operator filed this one message by hand; rule changes leave it. */
   category_pinned: number
+  /**
+   * When the operator last took this message out of the trash. A restored
+   * message is exempt from its bucket's clock (`trashExpiredMail`).
+   */
+  restored_at: number | null
 }
 
 /**
@@ -147,7 +152,8 @@ export async function createSubmission(
     filtered_reason: params.filtered_reason ?? null,
     spammed_at: params.spammed_at ?? null,
     category: params.category ?? null,
-    category_pinned: 0
+    category_pinned: 0,
+    restored_at: null
   }
 
   return result
@@ -449,11 +455,58 @@ export async function deleteSubmission(db: D1Database, id: string): Promise<bool
 
 export async function restoreSubmission(db: D1Database, id: string): Promise<boolean> {
   const result = await db
-    .prepare(`UPDATE contact_submissions SET status = 'unread', deleted_at = NULL WHERE id = ?`)
-    .bind(id)
+    .prepare(
+      `UPDATE contact_submissions SET status = 'unread', deleted_at = NULL, restored_at = ? WHERE id = ?`
+    )
+    .bind(Date.now(), id)
     .run()
 
   return result.success
+}
+
+export interface BucketExpiry {
+  category: MailCategory
+  /** The bucket's clock, in days from arrival. */
+  days: number
+  /** Messages moved to the trash on this run. */
+  trashed: number
+}
+
+/**
+ * Move mail to the trash once its bucket's clock runs out
+ * (BUCKET_TRASH_AFTER_DAYS). One entry per bucket that has a clock.
+ *
+ * The age is taken from arrival, and the message goes to the trash, not out of
+ * the table: the trash keeps it for TRASH_RETENTION_DAYS, where it can still be
+ * read and restored.
+ *
+ * Left alone:
+ *   - a message the operator restored (`restored_at`). It is still past the
+ *     clock, so without this it would return to the trash the same night;
+ *   - quarantined and blocked mail. Neither is shown in a bucket's folder, and
+ *     spam has its own, longer clock.
+ */
+export async function trashExpiredMail(db: D1Database): Promise<BucketExpiry[]> {
+  const now = Date.now()
+  const expiries: BucketExpiry[] = []
+
+  for (const [category, days] of Object.entries(BUCKET_TRASH_AFTER_DAYS) as [
+    MailCategory,
+    number
+  ][]) {
+    const result = await db
+      .prepare(
+        `UPDATE contact_submissions SET status = 'deleted', deleted_at = ?
+         WHERE category = ? AND created_at < ?
+           AND status != 'deleted' AND restored_at IS NULL AND filtered_reason IS NULL`
+      )
+      .bind(now, category, now - days * 24 * 60 * 60 * 1000)
+      .run()
+
+    expiries.push({ category, days, trashed: result.meta?.changes ?? 0 })
+  }
+
+  return expiries
 }
 
 export async function purgeOldDeletedSubmissions(db: D1Database): Promise<number> {

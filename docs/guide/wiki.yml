@@ -19,7 +19,7 @@ features:
     anchor: the-inbox
     tier: admin
   - name: Mail buckets
-    summary: 'Every message is filed as People, To do, Codes, Security, Receipts, Jobs, Updates, Promotions, Automated or Other by rules on the sender and the subject, all of them editable.'
+    summary: 'Every message is filed as People, To do, Codes, Security, Receipts, Jobs, Updates, Promotions, Automated or Other by rules on the sender and the subject, all of them editable. Sign-in codes go to the trash after a week.'
     anchor: mail-buckets
     tier: admin
   - name: Blocklist and spam

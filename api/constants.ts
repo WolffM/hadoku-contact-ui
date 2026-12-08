@@ -3,6 +3,8 @@
  * Centralizes all magic numbers and strings
  */
 
+import type { MailCategory } from './services/mail-classifier'
+
 // Email configuration
 export const EMAIL_CONFIG = {
   DEFAULT_FROM: 'matthaeus@hadoku.me',
@@ -83,8 +85,8 @@ export const DATABASE_CONFIG = {
   DEFAULT_PAGE_SIZE: 4096
 } as const
 
-// Retention. Mail is kept forever: there is no age at which a message leaves
-// the mailbox. The only clocks are on mail the operator has already thrown out.
+// Retention. Mail is kept until something throws it out: the operator (trash,
+// spam), or the clock on its bucket below.
 export const RETENTION_CONFIG = {
   TRASH_RETENTION_DAYS: 7,
   // How long blocked-sender mail sits in Spam before it is hard-deleted.
@@ -94,6 +96,16 @@ export const RETENTION_CONFIG = {
   // full 90 days to notice a mistake instead of destroying the backlog tonight.
   SPAM_RETENTION_DAYS: 90
 } as const
+
+// Buckets whose mail is moved to the trash this many days after it arrived
+// (`trashExpiredMail`, in daily maintenance). The trash then keeps it for
+// TRASH_RETENTION_DAYS, so the mistake window is the two added together.
+//
+// Codes only: a sign-in code or a reset link is useless within the hour. A
+// bucket not named here has no clock.
+export const BUCKET_TRASH_AFTER_DAYS: Partial<Record<MailCategory, number>> = {
+  codes: 7
+}
 
 // Inbound reconciliation — the sweep that makes the mailbox converge on what
 // Resend actually holds, instead of on whatever the webhook happened to catch.

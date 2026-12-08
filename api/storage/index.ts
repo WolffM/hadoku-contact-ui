@@ -20,6 +20,7 @@ export {
   deleteSubmission,
   restoreSubmission,
   purgeOldDeletedSubmissions,
+  trashExpiredMail,
   purgeOldSpamSubmissions,
   releaseQuarantinedSubmissions,
   getSubmissionStats

@@ -21,7 +21,8 @@ import {
   purgeOldDeletedSubmissions,
   purgeOldSpamSubmissions,
   releaseQuarantinedSubmissions,
-  reclassifyMail
+  reclassifyMail,
+  trashExpiredMail
 } from './storage'
 import { syncInboundEmails } from './services/resend-sync'
 import { checkCalendarCredential } from './services/google-meet'
@@ -31,6 +32,7 @@ import {
   logDbCapacity,
   logTrashPurge,
   logSpamPurge,
+  logMailExpired,
   logMeetingLinkFailed,
   telemetryFor,
   type Telemetry
@@ -47,9 +49,9 @@ async function handleScheduled(env: ContactEnv, t: Telemetry): Promise<void> {
   // success and the central record lied.) The execution-log record in
   // monitoring-api is now the single source of truth — no local breadcrumb.
   //
-  // Mail itself is never swept: there is no age at which a message leaves the
-  // mailbox. Only the trash and spam have clocks, and both are the operator's
-  // own decision to be rid of a message.
+  // Three clocks, and nothing else removes mail: the trash and spam, which
+  // are the operator's own decision to be rid of a message, and a bucket's
+  // (further down), which only ever moves a message INTO the trash.
   const purgedCount = await purgeOldDeletedSubmissions(env.DB)
   console.log(
     `Purged ${purgedCount} deleted submission(s) older than ${RETENTION_CONFIG.TRASH_RETENTION_DAYS} days`
@@ -92,6 +94,16 @@ async function handleScheduled(env: ContactEnv, t: Telemetry): Promise<void> {
   const sorted = await reclassifyMail(env.DB)
   if (sorted.changed > 0) {
     console.log(`Re-filed ${sorted.changed} of ${sorted.scanned} received message(s)`)
+  }
+
+  // A bucket's clock, after the re-file so it reads the bucket the current
+  // rules give. It feeds the trash; tonight's trash purge above has already
+  // run, and would not have taken these anyway (their week starts now).
+  for (const expiry of await trashExpiredMail(env.DB)) {
+    console.log(
+      `Trashed ${expiry.trashed} ${expiry.category} message(s) older than ${expiry.days} days`
+    )
+    logMailExpired(t, expiry.category, expiry.trashed, expiry.days)
   }
 
   // An unreadable size is NOT zero. Reporting it as `0.0% (0.00 MB)` is what

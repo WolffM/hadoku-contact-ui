@@ -1,0 +1,12 @@
+-- Migration: a bucket can have a clock, and a restore stops it
+-- Created: 2026-12-08
+--
+-- Daily maintenance now moves Codes mail to the trash seven days after it
+-- arrived (BUCKET_TRASH_AFTER_DAYS, api/constants.ts): a sign-in code is dead
+-- within minutes, and 48 of them had collected by 2026-12-08.
+--
+-- `restored_at` is when the operator last took this message back out of the
+-- trash. The sweep skips a row that has one. Without it a restored code would
+-- still be older than seven days, and would go back to the trash the same
+-- night.
+ALTER TABLE contact_submissions ADD COLUMN restored_at INTEGER;

@@ -30,6 +30,7 @@ export const EventType = {
   DB_CAPACITY_CRITICAL: 'db_capacity_crit',
   TRASH_PURGED: 'trash_purged',
   SPAM_PURGED: 'spam_purged',
+  MAIL_EXPIRED: 'mail_expired',
   EMAIL_SENT: 'email_sent',
   EMAIL_FAILED: 'email_failed',
   APPOINTMENT_BOOKED: 'appt_booked',
@@ -218,6 +219,22 @@ export function logSpamPurge(t: Telemetry, purgedCount: number, daysOld: number)
     value2: daysOld,
     context: `Purged ${purgedCount} spam messages`,
     detail: `blocked more than ${daysOld} days ago`
+  })
+}
+
+export function logMailExpired(
+  t: Telemetry,
+  category: string,
+  trashedCount: number,
+  daysOld: number
+): void {
+  logEvent(t, {
+    eventType: EventType.MAIL_EXPIRED,
+    severity: Severity.INFO,
+    value: trashedCount,
+    value2: daysOld,
+    context: category,
+    detail: `moved to trash, older than ${daysOld} days`
   })
 }
 
