@@ -15,7 +15,7 @@ features:
     summary: 'Discord gets its own private, expiring space; Jitsi a random room; Google Meet a calendar invite.'
     anchor: meeting-links
   - name: The inbox
-    summary: 'Read, trash and restore a message and its booked meeting together, and open the files an email carried.'
+    summary: 'Read, trash and restore a message and its booked meeting together, and open the files an email carried. Open tabs learn of new mail the moment it arrives, with no polling.'
     anchor: the-inbox
     tier: admin
   - name: Mail buckets
@@ -25,10 +25,6 @@ features:
   - name: Blocklist and spam
     summary: 'Block one address or a whole domain; blocked mail lands in a 90-day Spam folder instead of the inbox.'
     anchor: blocklist-and-spam
-    tier: admin
-  - name: New-mail notice
-    summary: 'Open inbox tabs learn the moment new mail arrives, with no polling.'
-    anchor: new-mail-notice
     tier: admin
   - name: Scoped mail feed
     summary: 'Another hadoku service can read the mail from one sender domain it is explicitly granted, and nothing else.'

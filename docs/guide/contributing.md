@@ -100,7 +100,8 @@ the job).
 
 ## Deploying
 
-A push to `main` publishes `@wolffm/contact-ui` to GitHub Packages and
+Once CI passes on a push to `main`, `publish.yml` publishes
+`@wolffm/contact-ui` to GitHub Packages from the commit CI passed and
 notifies the parent site, which bumps its own lockfile and rebuilds the UI
 bundle it serves. A Worker that depends on this package always pulls the
 latest version at its own deploy, independent of that notification. The
