@@ -90,3 +90,4 @@ jobs:
           job-name: 'contact-ui:vibecheck'
           service-key: ${{ secrets.KEY_SERVICE_CONTACT_UI }}
           started-at: ${{ env.JOB_STARTED_AT }}
+          timeout-minutes: 45
