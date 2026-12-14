@@ -51,6 +51,10 @@ jobs:
           app: contact-ui
           nightly-run-id: ${{ inputs.nightly_run_id }}
           key: ${{ secrets.KEY_SERVICE_CONTACT_UI }}
+          # The evidence to contact-ui's namespace of the fleet data store, not an Actions artifact.
+          # optional-secret: HADOKU_DATA_URL report-e2e keeps an artifact without it
+          evidence-namespace: contact-ui
+          data-url: ${{ secrets.HADOKU_DATA_URL }}
 
       # The same report into the fleet test store (hadoku_site
       # docs/planning/unified-test-reporting-2026-11-23.md), red runs too.
