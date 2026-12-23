@@ -12,8 +12,8 @@ importers:
   .:
     dependencies:
       '@wolffm/logger':
-        specifier: 1.4.8
-        version: 1.4.8
+        specifier: 1.4.9
+        version: 1.4.9
       date-fns:
         specifier: ^4.1.0
         version: 4.4.0
@@ -49,11 +49,11 @@ importers:
         specifier: ^5.2.0
         version: 5.2.0(vite@7.3.8)
       '@wolffm/catalogue':
-        specifier: ^1.0.18
-        version: 1.0.18
+        specifier: ^1.0.19
+        version: 1.0.19
       '@wolffm/e2e-harness':
-        specifier: ^0.2.79
-        version: 0.2.79(@playwright/test@1.65.1)(vitest@4.1.12(vite@7.3.8))
+        specifier: ^0.2.80
+        version: 0.2.80(@playwright/test@1.65.1)(vitest@4.1.12(vite@7.3.8))
       '@wolffm/task-ui-components':
         specifier: 4.23.59
         version: 4.23.59(@wolffm/themes@5.14.28(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1006,23 +1006,23 @@ packages:
   '@wojtekmaj/date-utils@2.0.2':
     resolution: {integrity: sha512-Do66mSlSNifFFuo3l9gNKfRMSFi26CRuQMsDJuuKO/ekrDWuTTtE4ZQxoFCUOG+NgxnpSeBq/k5TY8ZseEzLpA==}
 
-  '@wolffm/catalogue@1.0.18':
-    resolution: {integrity: sha512-ZnW1nQ9AkF7SiFWXM0Up+BnR7IuYnMZiTvJmiw8eZZ67h3UcUx2Ks4Zf8QxRpiAp6IMP85wTTLLK0HnGK0cMwQ==, tarball: https://npm.pkg.github.com/download/@wolffm/catalogue/1.0.18/a5d75f88b8a3a2e01c2be28c4788fe17d738113d}
+  '@wolffm/catalogue@1.0.19':
+    resolution: {integrity: sha512-2WfCPP8qW3q1I8GDPA2pkfGQZb0z5DncckvxmgyaTBzzBDbzB/pIeoceiJNe7LYu6F7e4z7FpyIiUtWzAiXgLA==, tarball: https://npm.pkg.github.com/download/@wolffm/catalogue/1.0.19/d749131be3d1341b99ac49bfb462b70f42f15790}
     engines: {node: '>=18'}
 
-  '@wolffm/e2e-harness@0.2.79':
-    resolution: {integrity: sha512-6wsZqo89+GwyWREaNUeqzMhO6a7MQyT30GsMKSJCoFnDp7wuezxwF/OWW13VPqdYJ4Is5T0xL6u81702liMZQA==, tarball: https://npm.pkg.github.com/download/@wolffm/e2e-harness/0.2.79/aad34017e35a8b8751c30aef4988e46b8f1b2924}
+  '@wolffm/e2e-harness@0.2.80':
+    resolution: {integrity: sha512-ZVYE4nJUuzR4NML+QUBmOjlQo1voht/dP8QCG05N/XKt4Q7+AmfS/asgQJDKcAokktcJEPxYFVkYYkGxPpMlfQ==, tarball: https://npm.pkg.github.com/download/@wolffm/e2e-harness/0.2.80/32f70978bf0a7abcf0905d7930dba81682f7c10e}
     engines: {node: '>=18'}
     peerDependencies:
       '@playwright/test': '>=1.50.0'
       vitest: '>=3.1.0'
 
-  '@wolffm/logger@1.4.8':
-    resolution: {integrity: sha512-szs2TYvTmlNv+MZdrTy4pBrlEeeWcxNawPbVrsI67iceeUI3biRqotXQ4dES5TcKaNAjlzIKoxpO7joUem/JlQ==, tarball: https://npm.pkg.github.com/download/@wolffm/logger/1.4.8/b151437faa0c59430f91e0e106120253af14eac9}
+  '@wolffm/logger@1.4.9':
+    resolution: {integrity: sha512-Ng7ifzZ0oprZ+QrM/VRw2VOzaIRwK/4H8/+hDrz2qgc6U2DBQXjauOvOhUrxrk9Jxf9mbQr78+hs3WST4V8MCw==, tarball: https://npm.pkg.github.com/download/@wolffm/logger/1.4.9/fa83c477fb1838bb074aa59f6161f1a40a2b33ff}
     engines: {node: '>=18'}
 
-  '@wolffm/prefs-client@1.2.7':
-    resolution: {integrity: sha512-/02LVFeeHAi1icj8ebE7K0m40fABersZTGi2WX9jaitFrHJBvCffbBM11jgeSohxMCDPhYQa1h0BDAb5S56fyw==, tarball: https://npm.pkg.github.com/download/@wolffm/prefs-client/1.2.7/0ea8904ad8d54fc97b1ba42457b7d889cd78a82f}
+  '@wolffm/prefs-client@1.2.8':
+    resolution: {integrity: sha512-Hd9MGBs5loL6fe/RzQFkfVAYa5qzSfdNvVlo0jOfpwiPmGSuReX0kvMaMACCCmfAyUXfBsD18gob945gZZp/JQ==, tarball: https://npm.pkg.github.com/download/@wolffm/prefs-client/1.2.8/d299db6e7d159ba2bae6a2f5370927b7780430c8}
     engines: {node: '>=18'}
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
@@ -3420,17 +3420,17 @@ snapshots:
 
   '@wojtekmaj/date-utils@2.0.2': {}
 
-  '@wolffm/catalogue@1.0.18': {}
+  '@wolffm/catalogue@1.0.19': {}
 
-  '@wolffm/e2e-harness@0.2.79(@playwright/test@1.65.1)(vitest@4.1.12(vite@7.3.8))':
+  '@wolffm/e2e-harness@0.2.80(@playwright/test@1.65.1)(vitest@4.1.12(vite@7.3.8))':
     dependencies:
       '@playwright/test': 1.65.1
       '@wolffm/shared-vendor': 0.1.7
       vitest: 4.1.12(vite@7.3.8)
 
-  '@wolffm/logger@1.4.8': {}
+  '@wolffm/logger@1.4.9': {}
 
-  '@wolffm/prefs-client@1.2.7(react@19.3.1)(zod@4.6.7)':
+  '@wolffm/prefs-client@1.2.8(react@19.3.1)(zod@4.6.7)':
     dependencies:
       react: 19.3.1
       zod: 4.6.7
@@ -3447,7 +3447,7 @@ snapshots:
 
   '@wolffm/themes@5.14.28(react@19.3.1)':
     dependencies:
-      '@wolffm/prefs-client': 1.2.7(react@19.3.1)(zod@4.6.7)
+      '@wolffm/prefs-client': 1.2.8(react@19.3.1)(zod@4.6.7)
       react: 19.3.1
       zod: 4.6.7
 

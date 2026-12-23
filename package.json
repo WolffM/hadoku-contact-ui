@@ -58,8 +58,8 @@
     "@typescript-eslint/eslint-plugin": "^8.74.0",
     "@typescript-eslint/parser": "^8.74.0",
     "@vitejs/plugin-react": "^5.2.0",
-    "@wolffm/catalogue": "^1.0.18",
-    "@wolffm/e2e-harness": "^0.2.79",
+    "@wolffm/catalogue": "^1.0.19",
+    "@wolffm/e2e-harness": "^0.2.80",
     "@wolffm/task-ui-components": "4.23.59",
     "@wolffm/themes": "5.14.28",
     "eslint": "^9.39.5",
@@ -77,7 +77,7 @@
     "vitest": "^4.1.12"
   },
   "dependencies": {
-    "@wolffm/logger": "1.4.8",
+    "@wolffm/logger": "1.4.9",
     "date-fns": "^4.1.0",
     "hono": "^4.13.23",
     "react-calendar": "^6.0.0"
